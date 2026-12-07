@@ -1,0 +1,2676 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nihongo Note">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#2563eb">
+<title>Nihongo Note V11 – Tra từ, Chụp vùng & Chat AI</title>
+<style>
+:root{
+  --bg:#f1f5f9; --panel:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --accent:#2563eb; --accent-soft:#eff6ff; --warn:#b45309; --ok:#15803d;
+}
+body[data-theme="dark"]{
+  --bg:#0f172a; --panel:#1e293b; --ink:#e2e8f0; --muted:#94a3b8; --line:#334155;
+  --accent:#60a5fa; --accent-soft:#1e3a5f; --warn:#fbbf24; --ok:#4ade80;
+}
+body[data-theme="dark"] button,
+body[data-theme="dark"] input,
+body[data-theme="dark"] select{background:#273449;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] button.primary{background:var(--accent);color:#0f172a;border-color:var(--accent)}
+body[data-theme="dark"] .tool-group{background:#172235;border-color:var(--line)}
+body[data-theme="dark"] .tool-group button.active-tool{background:#334155;color:#bfdbfe}
+body[data-theme="dark"] #drop,
+body[data-theme="dark"] .overlay .box,
+body[data-theme="dark"] #popup,
+body[data-theme="dark"] #maziiBar{background:#1e293b;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] #maziiInput{background:#0f172a;color:var(--ink)}
+body[data-theme="dark"] .src{background:#273449;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .tr,
+body[data-theme="dark"] #popup .wd,
+body[data-theme="dark"] #maziiResult,
+body[data-theme="dark"] #maziiResult .jp{color:var(--ink)!important}
+body[data-theme="dark"] .nb-item,
+body[data-theme="dark"] .lib-item{border-color:var(--line);background:#273449}
+body[data-theme="dark"] .tabs{border-color:var(--line)}
+body[data-theme="dark"] .tabs button.tab{color:var(--muted)}
+body[data-theme="dark"] .tabs button.tab.on{color:#93c5fd}
+body[data-theme="dark"] #savedNoteCard{background:#422006;color:#fef3c7;border-color:#a16207}
+body[data-theme="dark"] #savedNoteCard .sn-word,
+body[data-theme="dark"] #savedNoteCard .sn-meaning{color:#fef3c7}
+body[data-theme="dark"] #savedNoteCard .sn-head{color:#fde68a;border-color:#854d0e}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+  background:var(--bg); color:var(--ink); display:flex; flex-direction:column; overflow:hidden;
+}
+button{
+  font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; color:var(--ink);
+  border-radius:10px; padding:7px 11px; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:36px; transition:background .15s, border-color .15s;
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.55; cursor:default}
+button.primary{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+button.active-tool{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600}
+button.small{padding:4px 9px; font-size:12px; min-height:28px; border-radius:8px}
+button.danger{border-color:#dc2626; color:#b91c1c}
+body[data-theme="dark"] button.danger{color:#fecaca; border-color:#f87171}
+input,select{
+  font:inherit; border:1px solid var(--line); border-radius:10px; padding:7px 10px;
+  background:#fff; color:var(--ink); min-height:36px;
+}
+
+/* Header & Toolbar */
+#bar{
+  display:flex; align-items:center; gap:6px;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; z-index:20;
+}
+#bar .sp{flex:1}
+#fname{color:var(--muted); max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px}
+#pageNum{width:52px; text-align:center; padding:4px}
+#zoomLbl{min-width:42px; text-align:center; font-size:12px; color:var(--muted); font-weight:600}
+
+.tool-group{display:flex; align-items:center; gap:4px; background:#f8fafc; padding:3px; border-radius:12px; border:1px solid var(--line)}
+.tool-group button{border:0; background:transparent; min-height:30px; padding:4px 9px; border-radius:9px}
+.tool-group button.active-tool{background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.1); color:var(--accent)}
+.color-dot{width:16px; height:16px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #cbd5e1; cursor:pointer}
+.color-dot.on{box-shadow:0 0 0 2px var(--accent)}
+
+main{flex:1; display:flex; min-height:0; position:relative}
+#scroller{flex:1; overflow:auto; position:relative; -webkit-overflow-scrolling:touch}
+#pages{padding:16px 0 80px; display:flex; flex-direction:column; align-items:center; gap:16px}
+.page{position:relative; background:#fff; box-shadow:0 2px 10px rgba(15,23,42,.12); flex:none}
+.page canvas.pdf-canvas{display:block}
+.page canvas.draw-canvas{position:absolute; inset:0; z-index:3; pointer-events:none; touch-action:none}
+.page.drawing-mode canvas.draw-canvas{pointer-events:auto}
+
+.textLayer{position:absolute; inset:0; overflow:hidden; line-height:1; opacity:1; text-size-adjust:none; z-index:2}
+.textLayer span,.textLayer br{color:transparent; position:absolute; white-space:pre; cursor:pointer; transform-origin:0 0}
+.textLayer ::selection{background:rgba(37,99,235,.32)}
+
+#drop{
+  margin:60px auto; max-width:480px; text-align:center; color:var(--muted); line-height:1.7;
+  padding:32px 24px; border:2px dashed #cbd5e1; border-radius:18px; background:#fff;
+}
+#drop.over{border-color:var(--accent); background:var(--accent-soft)}
+#drop b{color:var(--ink)}
+
+/* Side Panel */
+#panel{
+  width:380px; max-width:46vw; background:var(--panel); border-left:1px solid var(--line);
+  display:flex; flex-direction:column; min-height:0; z-index:30;
+}
+#panel.hidden{display:none}
+.tabs{display:flex; border-bottom:1px solid var(--line); align-items:center; padding-right:8px}
+.tabs button.tab{
+  flex:1; border:0; border-radius:0; background:transparent; padding:11px 4px; font-size:14px;
+  color:var(--muted); border-bottom:2px solid transparent; font-weight:500;
+}
+.tabs button.tab.on{color:var(--accent); border-bottom-color:var(--accent); font-weight:700}
+.tabbody{flex:1; overflow:auto; padding:14px; font-size:15px; line-height:1.65; -webkit-overflow-scrolling:touch}
+.empty{color:var(--muted); text-align:center; margin-top:48px; font-size:14px}
+
+.jp{font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
+.src{background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:11px 13px; font-size:16px; margin-bottom:10px; color:#0f172a; font-weight:600}
+.meta-row{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px}
+.hv-pill{font-size:12px; font-weight:700; letter-spacing:.03em; background:#fef3c7; color:#92400e; border:1px solid #fde68a; border-radius:8px; padding:2px 8px}
+.hira-pill{font-size:13px; color:#1e40af; background:#eff6ff; border:1px solid #dbeafe; border-radius:8px; padding:2px 8px}
+.sec{margin:14px 0 6px; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted)}
+.tr{font-size:16px; font-weight:600; color:#0f172a; line-height:1.65; white-space:pre-wrap}
+.reading{color:var(--muted); font-size:13px}
+.badge{font-size:11px; font-weight:700; letter-spacing:.03em; background:#fef3c7; color:#92400e; border:1px solid #fde68a; border-radius:999px; padding:2px 8px}
+.err{background:#fef2f2; border:1px solid #fecaca; color:#991b1b; border-radius:12px; padding:11px 13px; font-size:14px}
+.spin{
+  display:inline-block; width:14px; height:14px; border:2px solid #cbd5e1;
+  border-top-color:var(--accent); border-radius:50%; animation:sp .6s linear infinite; vertical-align:-2px; margin-right:6px;
+}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+#selFloat{
+  position:fixed; z-index:45; background:var(--accent); color:#fff; border:0;
+  border-radius:999px; padding:7px 15px; font-weight:600; font-size:14px;
+  box-shadow:0 6px 20px rgba(37,99,235,.4); display:flex; align-items:center; gap:6px;
+}
+#selFloat[hidden]{display:none}
+
+#popup{
+  position:fixed; z-index:50; width:310px; max-width:calc(100vw - 20px); background:#fff;
+  border:1px solid var(--line); border-radius:12px; box-shadow:0 10px 28px rgba(15,23,42,.2);
+  padding:11px 13px; font-size:14px; line-height:1.5; max-height:60vh; overflow:auto;
+}
+#popup[hidden]{display:none}
+#popup .wd{font-size:20px; font-weight:700}
+#popup .row{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap}
+#popup .x{float:right; border:0; background:transparent; font-size:19px; line-height:1; padding:0 4px; color:var(--muted); min-height:auto}
+
+/* Modals */
+.overlay{
+  position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:100;
+  display:flex; align-items:center; justify-content:center; padding:16px;
+}
+.overlay[hidden]{display:none}
+.overlay .box{background:#fff; border-radius:16px; padding:20px; width:480px; max-width:100%; max-height:92vh; overflow:auto}
+#modal label{display:block; margin:12px 0 4px; font-size:13px; font-weight:600}
+#modal input,#modal select{width:100%}
+.overlay .hint{font-size:12px; color:var(--muted); margin-top:5px; line-height:1.5}
+.dm-sec{margin:18px 0 6px; font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--accent)}
+.dm-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+.dm-row button{flex:1; min-width:150px}
+.chk{display:flex; align-items:flex-start; gap:8px; margin-top:7px; font-size:13px; line-height:1.45; font-weight:500}
+.chk input{min-height:auto; width:auto; margin-top:3px}
+.dm-stat{background:var(--accent-soft); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.6}
+.dm-warn{color:var(--warn); font-weight:700}
+.dm-ok{color:var(--ok); font-weight:700}
+#dataMsg{min-height:18px; margin-top:8px; font-size:13px; font-weight:600}
+
+.nb-item,.lib-item{border:1px solid var(--line); border-radius:12px; padding:9px 11px; margin:8px 0}
+.nb-item .t{display:flex; justify-content:space-between; gap:8px; align-items:flex-start}
+.nb-item .k{font-weight:700; font-size:15px}
+.nb-src{font-size:11px; color:var(--muted); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lib-item.current{border-color:var(--accent); background:var(--accent-soft)}
+.lib-item .ln{font-weight:700; font-size:14px; word-break:break-all; line-height:1.4}
+.lib-item .lm{font-size:12px; color:var(--muted); margin-top:3px}
+.lib-item .la{display:flex; gap:6px; margin-top:8px}
+.lib-item .la button.go{flex:1}
+
+#toast{
+  position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+  z-index:200; background:#0f172a; color:#fff; padding:10px 16px; border-radius:12px; font-size:13px;
+  max-width:90vw; box-shadow:0 8px 24px rgba(0,0,0,.3); line-height:1.5; text-align:center;
+}
+#toast[hidden]{display:none}
+
+
+/* Mazii-style Quick Lookup Bar */
+#maziiBar{
+  position:fixed; right:18px; top:66px; z-index:48; width:360px; max-width:calc(100vw - 24px);
+  background:#ffffff; border:1px solid #cbd5e1; border-radius:14px;
+  box-shadow:0 12px 30px rgba(15,23,42,.18); padding:10px 12px;
+}
+#maziiBar[hidden]{display:none}
+#maziiBar .mz-top{display:flex; align-items:center; gap:6px}
+#maziiInput{
+  flex:1; min-width:0; min-height:36px; padding:6px 30px 6px 10px;
+  border:1.5px solid #2563eb; border-radius:10px; font-size:15px;
+}
+#maziiInputWrap{position:relative; flex:1; display:flex; align-items:center}
+#maziiClear{
+  position:absolute; right:6px; border:0; background:transparent; color:#94a3b8;
+  min-height:24px; padding:2px 5px; font-size:15px; border-radius:999px;
+}
+#maziiClear:hover{color:#0f172a; background:#f1f5f9}
+#maziiSearchBtn{min-height:36px; padding:6px 13px; white-space:nowrap}
+#maziiCloseBtn{min-height:36px; padding:6px 8px; border:0; background:transparent; color:#64748b; font-size:16px}
+#maziiCloseBtn:hover{background:#f1f5f9; color:#0f172a}
+#maziiResult{margin-top:9px; border-top:1px solid var(--line); padding-top:9px; font-size:14px}
+#maziiResult[hidden]{display:none}
+#maziiBar .mz-tip{margin-top:7px; font-size:11.5px; color:var(--muted); line-height:1.45}
+
+/* Saved vocabulary highlight */
+.saved-word-mark{
+  position:absolute; background:rgba(250,204,21,.45); border-bottom:2px solid #eab308;
+  border-radius:3px; cursor:pointer; z-index:2; transition:background .15s, box-shadow .15s;
+}
+.saved-word-mark:hover{background:rgba(250,204,21,.68); box-shadow:0 0 0 2px rgba(234,179,8,.25)}
+
+#savedNoteCard{
+  position:fixed; z-index:52; width:315px; max-width:calc(100vw - 20px);
+  background:#fefce8; border:1.5px solid #facc15; border-radius:12px;
+  box-shadow:0 12px 28px rgba(15,23,42,.22); padding:11px 13px; font-size:14px; line-height:1.5; color:#0f172a;
+}
+#savedNoteCard[hidden]{display:none}
+#savedNoteCard .sn-head{
+  display:flex; align-items:flex-start; justify-content:space-between; gap:8px;
+  padding-bottom:6px; margin-bottom:7px; border-bottom:1px solid #fde047;
+  font-size:11.5px; color:#854d0e; font-weight:700;
+}
+#savedNoteCard .sn-x{border:0; background:transparent; color:#854d0e; font-size:18px; line-height:1; padding:0 3px; min-height:auto}
+#savedNoteCard .sn-word{font-size:20px; font-weight:700; color:#0f172a}
+#savedNoteCard .sn-meaning{margin-top:6px; font-size:15px; font-weight:600; color:#0f172a; white-space:pre-wrap}
+#savedNoteCard .sn-actions{display:flex; justify-content:flex-end; gap:6px; margin-top:9px}
+#savedNoteCard .sn-delete{
+  border:1px solid #dc2626; background:#fff; color:#b91c1c; border-radius:7px;
+  padding:5px 9px; min-height:30px; font-size:12px; cursor:pointer;
+}
+#savedNoteCard .sn-delete:hover{background:#fef2f2}
+body[data-theme="dark"] #savedNoteCard .sn-delete{background:#7f1d1d;color:#fee2e2;border-color:#f87171}
+
+/* ===================== V10: Chụp vùng + Ghim + Chat AI ===================== */
+[hidden]{display:none!important}
+:root{--card:#f8fafc}
+body[data-theme="dark"]{--card:#273449}
+textarea{font:inherit; font-size:16px; line-height:1.5; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fff; color:var(--ink); width:100%; resize:none; min-height:44px}
+body[data-theme="dark"] textarea{background:#273449; color:var(--ink); border-color:var(--line)}
+.tabs button.tab{font-size:13px; padding:11px 2px; gap:0; white-space:nowrap; min-width:0}
+button.active-cap{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600}
+
+/* --- Capture layer --- */
+#capLayer{position:fixed; inset:0; z-index:92; cursor:crosshair; touch-action:none; background:rgba(37,99,235,.06); -webkit-user-select:none; user-select:none}
+#capSel{position:fixed; z-index:93; pointer-events:none; border:2px dashed #fff; outline:2px solid var(--accent); box-shadow:0 0 0 9999px rgba(15,23,42,.42)}
+.cap-hint{position:absolute; top:calc(10px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:94; display:flex; align-items:center; gap:10px;
+  background:#0f172a; color:#fff; border-radius:999px; padding:6px 8px 6px 16px; font-size:13px; box-shadow:0 8px 24px rgba(0,0,0,.3); white-space:nowrap; max-width:94vw}
+.cap-hint button{background:#334155; color:#fff; border:0; min-height:28px}
+
+/* --- Capture result card --- */
+#capCard{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:95; display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center;
+  background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:10px 12px; box-shadow:0 12px 34px rgba(15,23,42,.3); max-width:94vw}
+#capCard img{max-height:92px; max-width:150px; object-fit:contain; border:1px solid var(--line); border-radius:8px; background:#fff}
+#capCard .cap-actions{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+#capCard .cap-info{font-size:11px; color:var(--muted); width:100%; text-align:center; margin-top:-4px}
+
+/* --- Pinned images --- */
+#pinHost{position:fixed; inset:0; pointer-events:none; z-index:60}
+.pin{position:absolute; pointer-events:auto; touch-action:none; background:var(--panel); border:1px solid var(--accent); border-radius:10px; box-shadow:0 10px 28px rgba(15,23,42,.35); overflow:hidden; min-width:120px; -webkit-user-select:none; user-select:none}
+.pin .pin-bar{display:flex; align-items:center; gap:2px; padding:3px 4px; background:rgba(15,23,42,.9); color:#fff; cursor:grab}
+.pin .pin-bar .pin-title{font-size:13px; padding:0 4px}
+.pin .pin-bar button{background:transparent; color:#fff; border:0; min-height:28px; min-width:28px; padding:2px 6px; border-radius:7px; font-size:14px}
+.pin .pin-bar button:hover{background:rgba(255,255,255,.18)}
+.pin .pin-bar input[type=range]{flex:1; min-width:36px; max-width:80px; min-height:auto; padding:0; margin:0 4px; background:transparent; border:0}
+.pin img{display:block; width:100%; height:auto; pointer-events:none; background:#fff}
+.pin .pin-resize{position:absolute; right:0; bottom:0; width:26px; height:26px; cursor:nwse-resize; touch-action:none;
+  background:linear-gradient(135deg, transparent 50%, var(--accent) 50%, var(--accent) 58%, transparent 58%, transparent 70%, var(--accent) 70%, var(--accent) 78%, transparent 78%)}
+
+/* --- Chat AI tab --- */
+#bodyC.chat{display:flex; flex-direction:column; padding:0; overflow:hidden}
+.chat-top{display:flex; align-items:center; gap:6px; padding:8px 10px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+.chat-top .chat-model{margin-left:auto; font-size:11px; color:var(--muted); max-width:42%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#chatMsgs{flex:1; min-height:0; overflow:auto; padding:10px 12px; -webkit-overflow-scrolling:touch}
+.cm{margin:8px 0; padding:9px 12px; border-radius:14px; font-size:14.5px; line-height:1.6; word-break:break-word; max-width:96%}
+.cm.user{background:var(--accent); color:#fff; margin-left:auto; border-bottom-right-radius:4px}
+body[data-theme="dark"] .cm.user{color:#0f172a}
+.cm.model{background:var(--card); border:1px solid var(--line); border-bottom-left-radius:4px; color:var(--ink)}
+.cm .cm-t{white-space:pre-wrap}
+.cm .cm-t pre{white-space:pre-wrap; background:rgba(100,116,139,.14); border-radius:8px; padding:6px 8px; margin:6px 0; font-size:13px}
+.cm .cm-t code{background:rgba(100,116,139,.18); border-radius:5px; padding:0 4px; font-size:13px}
+.cm .cm-imgs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px}
+.cm .cm-img{max-width:150px; max-height:130px; border-radius:8px; border:1px solid rgba(255,255,255,.5); background:#fff; cursor:zoom-in; object-fit:contain}
+.cm .cm-act{margin-top:6px; display:flex; gap:6px}
+.chat-chips{display:flex; gap:6px; padding:6px 10px 0; flex-wrap:wrap}
+.chat-chips button{font-size:12px; min-height:28px; padding:3px 10px; border-radius:999px; background:var(--accent-soft); border-color:var(--line); color:var(--accent)}
+#chatAtt{display:flex; gap:8px; padding:8px 10px 0; flex-wrap:wrap}
+#chatAtt .att{position:relative}
+#chatAtt .att img{height:62px; max-width:110px; object-fit:cover; border-radius:8px; border:1px solid var(--line); display:block; background:#fff}
+#chatAtt .att button{position:absolute; top:-7px; right:-7px; min-height:22px; width:22px; padding:0; border-radius:50%; background:#dc2626; color:#fff; border:0; font-size:14px; line-height:1}
+.chat-compose{padding:8px 10px calc(10px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:6px}
+.chat-btns{display:flex; align-items:center; gap:6px}
+.chat-btns .sp{flex:1}
+
+/* ===================== V11: đăng nhập Gmail + bố cục mới ===================== */
+:root{--rail:84px}
+#bar{flex-wrap:nowrap; gap:8px; padding:calc(6px + env(safe-area-inset-top)) 10px 6px; min-height:52px}
+#bar .tabs{flex:1; max-width:620px; border:0; padding:0; gap:4px}
+#bar .tabs button.tab{flex:1; border:1px solid transparent; border-radius:10px; padding:9px 6px; font-size:14px; min-height:38px}
+#bar .tabs button.tab.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+#bar #closePanel{flex:none; width:38px}
+#bar #fname{flex:1; text-align:right; max-width:none; min-width:0}
+#userBtn{flex:none; max-width:210px; border-radius:999px; padding:3px 10px 3px 4px; gap:6px; min-height:34px}
+#userBtn img{width:26px; height:26px; border-radius:50%}
+#userMail{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px}
+#rail{width:var(--rail); flex:none; overflow-y:auto; display:flex; flex-direction:column; gap:7px;
+  padding:8px 6px calc(10px + env(safe-area-inset-bottom)); background:var(--panel); border-right:1px solid var(--line); z-index:25; -webkit-overflow-scrolling:touch}
+#rail button{flex-direction:column; min-height:42px; padding:4px 2px; font-size:11.5px; line-height:1.2; text-align:center; border-radius:12px; white-space:normal; width:100%}
+#rail .rg{display:flex; flex-direction:column; gap:4px; padding:4px; border:1px solid var(--line); border-radius:14px; background:#f8fafc}
+#rail .rg button{border:0; background:transparent}
+#rail .rg button.active-tool{background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.12); color:var(--accent)}
+#rail .rg2{display:grid; grid-template-columns:1fr 1fr; gap:4px}
+#rail .rg2 button{font-size:18px}
+#rail .colors{display:flex; justify-content:space-around; align-items:center; padding:6px 0 3px}
+#rail .color-dot{width:22px; height:22px}
+#rail #pageNum{width:100%; min-height:34px; padding:2px; text-align:center}
+#rail .rl{text-align:center; font-size:12px; color:var(--muted); font-weight:600}
+#rail #palmBtn.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600}
+body[data-theme="dark"] #rail .rg{background:#172235}
+body[data-theme="dark"] #rail .rg button.active-tool{background:#334155; color:#bfdbfe}
+#panel{position:absolute; top:0; left:var(--rail); width:min(840px, calc(100% - var(--rail))); height:min(54vh, 560px); max-width:none;
+  border:1px solid var(--line); border-top:0; border-radius:0 0 16px 16px; box-shadow:0 16px 36px rgba(15,23,42,.3); z-index:40}
+#pages{padding:16px 28px 80px}
+body.palm-on #pages{padding-bottom:48vh}
+#palmRest{display:none; position:fixed; left:var(--rail); right:0; bottom:0; height:22vh; z-index:22; touch-action:none; -webkit-user-select:none; user-select:none;
+  align-items:center; justify-content:center; color:var(--muted); font-size:12px; border-top:2px dashed var(--line);
+  background:repeating-linear-gradient(135deg, rgba(100,116,139,.12) 0 10px, rgba(100,116,139,.04) 10px 20px)}
+body.palm-on #palmRest{display:flex}
+.page canvas.draw-canvas{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none}
+.login{position:fixed; inset:0; z-index:500; background:linear-gradient(135deg,#dbeafe,#f1f5f9 60%,#e0e7ff); display:flex; align-items:center; justify-content:center; padding:16px}
+.login[hidden]{display:none}
+.lbox{background:#fff; color:#0f172a; border-radius:20px; padding:28px 24px; width:380px; max-width:100%; text-align:center; box-shadow:0 20px 50px rgba(15,23,42,.18)}
+.lbox h2{margin:4px 0 6px} .lbox p{color:#64748b; font-size:14px; line-height:1.6; margin:0 0 18px}
+.lwarn{background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.5; margin:12px 0 8px; text-align:left}
+.lbox input{width:100%}
+.lmsg{margin-top:10px; font-size:13px; color:#b91c1c; min-height:16px}
+@media (max-width:700px){ :root{--rail:66px} #rail button{font-size:10px} #userMail{display:none} #bar .tabs button.tab{font-size:12px} }
+
+/* V11.1: bảng sổ tay nằm trong luồng bố cục – đẩy giấy xuống thay vì che */
+main{display:grid; grid-template-columns:var(--rail) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr)}
+#rail{grid-column:1; grid-row:1 / 3}
+#panel{position:static; grid-column:2; grid-row:1; width:auto; height:clamp(170px,30vh,280px); border:0; border-bottom:1px solid var(--line); border-radius:0; box-shadow:0 4px 12px rgba(15,23,42,.12)}
+#scroller{grid-column:2; grid-row:2}
+.tabbody{padding:8px 12px; font-size:14px; line-height:1.5}
+.nb-item,.lib-item{padding:6px 10px; margin:5px 0}
+#bodyA .empty,#bodyN .empty,#bodyL .empty{margin-top:16px}
+
+/* V11.2: thanh sổ tay là cột dọc: thanh công cụ -> sổ tay -> PDF */
+:root{--pw:clamp(300px,30vw,380px)}
+main{grid-template-columns:var(--rail) auto minmax(0,1fr); grid-template-rows:minmax(0,1fr)}
+#rail{grid-column:1; grid-row:1}
+#panel{grid-column:2; grid-row:1; width:var(--pw); height:auto; border-bottom:0; border-right:1px solid var(--line); box-shadow:4px 0 12px rgba(15,23,42,.10)}
+#scroller{grid-column:3; grid-row:1}
+body:has(#panel:not(.hidden)) #palmRest{left:calc(var(--rail) + var(--pw))}
+@media (max-width:700px){
+  :root{--pw:calc(100vw - var(--rail))}
+  #panel{position:absolute; top:0; bottom:0; left:var(--rail); z-index:40; grid-column:auto}
+  body:has(#panel:not(.hidden)) #palmRest{left:var(--rail)}
+}
+
+/* V11.3: hiệu năng */
+.page{contain:layout style}
+.page canvas.pdf-canvas{transform:translateZ(0)}
+#scroller{-webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+.page.drawing-mode .textLayer{pointer-events:none}
+</style>
+</head>
+<body>
+
+<header id="bar">
+    <div class="tabs">
+      <button id="tabA" class="tab on">Dịch</button>
+      <button id="tabN" class="tab">Sổ tay (<span id="nbCount">0</span>)</button>
+      <button id="tabL" class="tab">Thư viện (<span id="libCount">0</span>)</button>
+      <button id="tabC" class="tab">💬 AI</button>
+      <button id="closePanel" class="small" style="border:0;color:var(--muted)">✕</button>
+    </div>
+  <span id="fname"></span>
+  <button id="userBtn" class="small" title="Tài khoản – bấm để đăng xuất"><img id="userImg" alt="" hidden><span id="userMail"></span></button>
+</header>
+
+<main>
+  <nav id="rail" aria-label="Thanh công cụ">
+    <input type="file" id="file" accept="application/pdf" hidden>
+    <button id="openBtn" class="primary">📂 Mở PDF</button>
+    <div class="rg" title="Chế độ tương tác">
+      <button id="modeRead" class="active-tool">👆 Tra & Dịch</button>
+      <button id="modePen">✏️ Bút viết</button>
+      <button id="modeHl">🖍️ Highlight</button>
+      <button id="modeEraser">🧹 Tẩy</button>
+      <div class="colors">
+        <span class="color-dot on" data-color="#ef4444" style="background:#ef4444" title="Đỏ"></span>
+        <span class="color-dot" data-color="#2563eb" style="background:#2563eb" title="Xanh"></span>
+        <span class="color-dot" data-color="#16a34a" style="background:#16a34a" title="Lục"></span>
+      </div>
+    </div>
+    <div class="rg"><button id="undoBtn" title="Hoàn tác (Ctrl+Z)" disabled>↶ Undo</button></div>
+    <div class="rg">
+      <div class="rg2"><button id="prev" title="Trang trước">‹</button><button id="next" title="Trang sau">›</button></div>
+      <input id="pageNum" type="number" min="1" value="1">
+      <span id="pageTotal" class="rl">/ –</span>
+    </div>
+    <div class="rg">
+      <div class="rg2"><button id="zoomOut" title="Thu nhỏ">−</button><button id="zoomIn" title="Phóng to">＋</button></div>
+      <span id="zoomLbl" class="rl">100%</span>
+      <button id="fit" title="Vừa chiều ngang">↔ Vừa</button>
+    </div>
+    <button id="palmBtn" title="Bật/tắt vùng trống phía dưới để tì tay khi viết bằng Apple Pencil">🖐️ Tì tay</button>
+    <button id="maziiToggleBtn" title="Tra từ nhanh (giống Mazii)">🔍 Tra từ</button>
+    <button id="capBtn" title="Chụp vùng: quét bằng bút để chọn vùng, rồi ghim / copy / hỏi AI">📸 Chụp</button>
+    <button id="themeBtn" title="Chuyển nền sáng/tối">🌙 Nền tối</button>
+    <button id="dataBtn" title="Sao lưu / Khôi phục / Đồng bộ">💾 Dữ liệu</button>
+    <button id="settingsBtn" title="Cài đặt">⚙️ Cài đặt</button>
+  </nav>
+  <div id="scroller">
+    <div id="pages"></div>
+    <div id="drop">
+      <b>Mở file đề thi PDF của bạn</b><br>
+      Bấm <b>📂 Mở PDF</b> hoặc kéo thả file PDF vào đây.<br>
+      💾 PDF được <b>tự động lưu trong máy</b> – lần sau mở lại ở tab <b>Thư viện</b>.<br><br>
+      ⚡ <b>Chạm 1 từ</b> → Hiện ÂM HÁN (IN HOA), Hiragana & nghĩa tức thì<br>
+      ⚡ <b>Bôi đen từ / câu</b> → Bấm <b>⚡ Dịch nhanh</b><br>
+      ✏️ <b>Apple Pencil / Chuột</b> → Chọn <b>Bút viết / Highlight</b> để khoanh đáp án<br>
+      📸 <b>Chụp vùng</b> → Ghim ảnh lên màn hình / Copy · 💬 <b>Chat AI</b> → dán ảnh & hỏi Gemini
+    </div>
+  </div>
+  <aside id="panel" class="hidden">
+    <div id="bodyA" class="tabbody"><div class="empty">Bôi đen một từ hoặc một câu trong PDF,<br>ÂM HÁN, phiên âm Hiragana và bản dịch sẽ hiện tại đây.</div></div>
+    <div id="bodyN" class="tabbody" hidden></div>
+    <div id="bodyL" class="tabbody" hidden></div>
+    <div id="bodyC" class="tabbody chat" hidden>
+      <div class="chat-top">
+        <button class="small" id="chatNew">🆕 Cuộc mới</button>
+        <button class="small" id="chatCap">📸 Chụp vùng</button>
+        <span class="chat-model" id="chatModelLbl"></span>
+      </div>
+      <div id="chatMsgs"></div>
+      <div class="chat-chips" id="chatChips">
+        <button data-chip="Hãy dịch sang tiếng Việt, ghi phiên âm hiragana và ÂM HÁN VIỆT của các kanji chính.">Dịch + phiên âm</button>
+        <button data-chip="Hãy giải đề này: chọn đáp án đúng và giải thích vì sao các đáp án còn lại sai.">Giải đề</button>
+        <button data-chip="Hãy giải thích ngữ pháp và cách dùng trong ảnh, kèm 2 ví dụ.">Ngữ pháp</button>
+      </div>
+      <div id="chatAtt" hidden></div>
+      <div class="chat-compose">
+        <textarea id="chatInput" rows="2" placeholder="Dán ảnh (Ctrl+V, hoặc nhấn giữ → Dán) rồi đặt câu hỏi…"></textarea>
+        <div class="chat-btns">
+          <button id="chatFile" title="Chọn ảnh từ thiết bị">🖼️ Ảnh</button>
+          <button id="chatPaste" title="Dán ảnh từ bộ nhớ đệm">📋 Dán ảnh</button>
+          <span class="sp"></span>
+          <button id="chatStop" hidden>⏹ Dừng</button>
+          <button id="chatSend" class="primary">Gửi ➤</button>
+        </div>
+      </div>
+      <input type="file" id="chatFileInput" accept="image/*" multiple hidden>
+    </div>
+  </aside>
+</main>
+
+<button id="selFloat" hidden>⚡ Dịch nhanh</button>
+<div id="popup" hidden></div>
+<div id="savedNoteCard" hidden></div>
+<div id="toast" hidden></div>
+<div id="palmRest" aria-hidden="true">🖐️ Vùng tì tay – chạm ở đây không vẽ / không cuộn</div>
+
+<!-- V10: chụp vùng + ghim ảnh -->
+<div id="capLayer" hidden>
+  <div class="cap-hint"><span>📸 Dùng bút / ngón tay <b>quét vùng</b> cần chụp</span><button id="capCancel" class="small" type="button">Huỷ</button></div>
+  <div id="capSel" hidden></div>
+</div>
+<div id="capCard" hidden></div>
+<div id="pinHost"></div>
+
+<div id="maziiBar" hidden>
+  <div class="mz-top">
+    <div id="maziiInputWrap">
+      <input id="maziiInput" class="jp" type="text" placeholder="Nhập từ cần tra (VD: 素顔, 踏襲)..." autocomplete="off">
+      <button id="maziiClear" type="button" title="Xoá từ" aria-label="Xoá từ">×</button>
+    </div>
+    <button id="maziiSearchBtn" class="primary" type="button">Tra từ</button>
+    <button id="maziiCloseBtn" type="button" title="Đóng">✕</button>
+  </div>
+  <div id="maziiResult" hidden></div>
+  <div class="mz-tip">Mẹo: Nhấn <b>Enter</b> để tra nhanh, hoặc bấm nút <b>🔍 Tra từ</b> trên thanh công cụ bất cứ lúc nào.</div>
+</div>
+
+<!-- Settings -->
+<div id="modal" class="overlay" hidden>
+  <div class="box">
+    <h3 style="margin:0 0 6px">Cài đặt tốc độ cao (Google Gemini)</h3>
+    <label for="apiKey">Google Gemini API Key (Miễn phí)</label>
+    <input id="apiKey" type="password" placeholder="AIzaSy..." autocomplete="off">
+    <div class="hint">Key lưu cục bộ trên máy của bạn. Tạo miễn phí tại <b>aistudio.google.com/apikey</b>.</div>
+    <label for="modelFast">Model siêu tốc (Tra từ & Dịch câu)</label>
+    <input id="modelFast" placeholder="gemini-3.5-flash-lite">
+    <div class="hint">Mặc định dùng <b>gemini-3.5-flash-lite</b> với chế độ suy nghĩ tối thiểu để phản hồi nhanh nhất.</div>
+    <label for="modelChat">Model cho Chat AI (để trống = dùng model ở trên)</label>
+    <input id="modelChat" placeholder="(để trống)">
+    <div class="hint">Muốn Gemini đọc ảnh đề thi kỹ hơn, nhập tên một model mạnh hơn (xem danh sách tại aistudio.google.com).</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+      <button id="cancelSettings">Đóng</button>
+      <button id="saveSettings" class="primary">Lưu cài đặt</button>
+    </div>
+  </div>
+</div>
+
+<!-- Data / Backup / Sync -->
+<div id="dataModal" class="overlay" hidden>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">💾 Dữ liệu, Sao lưu & Đồng bộ</h3>
+      <button id="dataClose" class="small" style="border:0">✕</button>
+    </div>
+
+    <div class="dm-sec">Tình trạng lưu trữ</div>
+    <div id="dataStat" class="dm-stat">Đang kiểm tra…</div>
+    <div class="dm-row"><button id="persistBtn" class="small">🔒 Xin giữ dữ liệu lâu dài</button></div>
+    <div class="hint">Trên iPhone/iPad: bấm <b>Chia sẻ → Thêm vào Màn hình chính</b> rồi mở app từ icon đó. Safari thường xoá dữ liệu web nếu không dùng trong 7 ngày, còn app trên Màn hình chính thì không.</div>
+
+    <div class="dm-sec">1. Sao lưu</div>
+    <label class="chk"><input type="checkbox" id="bkPdf" checked><span>Kèm file PDF (dung lượng lớn hơn, nhưng khôi phục là dùng được ngay)</span></label>
+    <label class="chk"><input type="checkbox" id="bkKey"><span>Kèm Gemini API key (chỉ bật nếu file lưu ở nơi an toàn)</span></label>
+    <div class="dm-row">
+      <button id="bkShare" class="primary">📤 Lưu vào Tệp / iCloud Drive…</button>
+      <button id="bkDownload">⬇️ Tải file xuống</button>
+    </div>
+    <div class="hint">Sao lưu gồm: PDF, nét viết/highlight, trang đang đọc, sổ tay từ vựng. Khi bấm 📤 trên iPhone/iPad, chọn <b>Lưu vào Tệp</b> → <b>iCloud Drive</b>.</div>
+
+    <div class="dm-sec">2. Khôi phục / Đồng bộ sang máy khác</div>
+    <label class="chk"><input type="radio" name="rmode" value="merge" checked><span><b>Gộp (khuyên dùng)</b> – giữ dữ liệu mới nhất của cả hai máy, không mất gì</span></label>
+    <label class="chk"><input type="radio" name="rmode" value="replace"><span><b>Thay thế toàn bộ</b> – xoá dữ liệu hiện tại, dùng đúng như file sao lưu</span></label>
+    <div class="dm-row"><button id="restoreBtn">📥 Chọn file sao lưu để khôi phục…</button></div>
+    <input type="file" id="restoreFile" hidden>
+
+    <div class="hint" style="margin-top:12px">
+      <b>Cách đồng bộ iPhone ↔ iPad:</b> ở máy A bấm <b>📤 Lưu vào iCloud Drive</b> → ở máy B mở app, bấm <b>📥 Khôi phục</b> → chọn đúng file trong iCloud Drive (chế độ <b>Gộp</b>). Làm ngược lại khi muốn chuyển dữ liệu từ B sang A. Dùng sao lưu <b>không kèm PDF</b> để đồng bộ nhanh sau khi hai máy đã có PDF.
+    </div>
+    <div id="dataMsg"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>window.__pdfBase = window.pdfjsLib ? 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/' : null;
+if(!window.pdfjsLib) document.write('<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"><\/script>');</script>
+<script>if(!window.__pdfBase && window.pdfjsLib) window.__pdfBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+if(!window.pdfjsLib) document.write('<script src="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"><\/script>');</script>
+<script>if(!window.__pdfBase && window.pdfjsLib) window.__pdfBase = 'https://unpkg.com/pdfjs-dist@3.11.174/build/';</script>
+<script>
+window.__nnMain = (USER) => {
+'use strict';
+/* V11: dữ liệu tách riêng theo tài khoản Gmail. Tài khoản đăng nhập ĐẦU TIÊN trên thiết bị này
+   nhận lại toàn bộ dữ liệu cũ (nếu có) – các tài khoản sau bắt đầu với kho trống riêng. */
+const LEGACY = (() => { try{ let o = localStorage.getItem('nn_legacy_owner'); if(!o){ o = USER.sub; localStorage.setItem('nn_legacy_owner', o); } return o === USER.sub; }catch{ return true; } })();
+const NSK = k => (LEGACY || k === 'jpr_theme') ? k : 'u_' + USER.sub + '_' + k;
+const DBNAME = LEGACY ? 'nihongo_note_v9' : 'nihongo_note_v9_u' + USER.sub;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(NSK(k)); return v === null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem(NSK(k), JSON.stringify(v)); }catch{} }
+};
+const fmtSize = b => b >= 1073741824 ? (b/1073741824).toFixed(2)+' GB' : b >= 1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB';
+const fmtDate = ts => ts ? new Date(ts).toLocaleString('vi-VN', {year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}) : '–';
+
+let toastTimer = 0;
+function toast(msg, ms = 3500){
+  const t = $('toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+}
+
+const PDFJS_VER = '3.11.174';
+const CDN = window.__pdfBase || `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VER}/`;
+const CMAP_URL = window.__pdfBase && window.__pdfBase.includes('cdnjs') ? CDN + 'cmaps/' : `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/cmaps/`;
+
+const DEFAULTS = { apiKey: '', modelFast: 'gemini-3.5-flash-lite', modelChat: '' };
+let settings = Object.assign({}, DEFAULTS, store.get('jpr_fast_settings', {}));
+
+/* ---------- Disposable translation cache (localStorage) ---------- */
+const wordCache = new Map(Object.entries(store.get('jpr_word_cache_v3', {})));
+const sentCache = new Map(Object.entries(store.get('jpr_sent_cache_v3', {})));
+function saveCaches(){
+  const trim = m => Object.fromEntries(Array.from(m.entries()).slice(-500));
+  store.set('jpr_word_cache_v3', trim(wordCache));
+  store.set('jpr_sent_cache_v3', trim(sentCache));
+}
+
+/* =====================================================================
+   V9 PERSISTENT STORAGE (IndexedDB)
+   pdfs     : metadata mỗi PDF (id, name, page, pages, ...)
+   blobs    : file PDF gốc (tách riêng để lưu trang không ghi lại cả file)
+   strokes  : nét viết / highlight theo từng PDF → từng trang
+   notebook : sổ tay từ vựng (có tombstone để gộp đúng giữa 2 máy)
+   ===================================================================== */
+let dbp = null;
+function db(){
+  if(dbp) return dbp;
+  dbp = new Promise((res, rej) => {
+    if(!window.indexedDB){ rej(new Error('Trình duyệt không hỗ trợ IndexedDB')); return; }
+    const r = indexedDB.open(DBNAME, 2);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      const mk = (n, kp) => { if(!d.objectStoreNames.contains(n)) d.createObjectStore(n, {keyPath:kp}); };
+      mk('pdfs','id'); mk('blobs','id'); mk('strokes','pdfId'); mk('notebook','key');
+      mk('chat','id');   // V10: lịch sử chat AI
+    };
+    r.onblocked = () => toast('Hãy đóng các tab/cửa sổ Nihongo Note khác để cập nhật dữ liệu lên V10.', 6000);
+    r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); res(r.result); };
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+function tx(storeName, mode, fn){
+  return db().then(d => new Promise((res, rej) => {
+    const t = d.transaction(storeName, mode);
+    let req;
+    try{ req = fn(t.objectStore(storeName)); }catch(e){ rej(e); return; }
+    t.oncomplete = () => res(req && 'result' in req ? req.result : undefined);
+    t.onerror = t.onabort = () => rej(t.error || new Error('IndexedDB lỗi'));
+  }));
+}
+const idb = {
+  get:(s,k) => tx(s,'readonly', st => st.get(k)),
+  all:(s) => tx(s,'readonly', st => st.getAll()),
+  put:(s,v) => tx(s,'readwrite', st => st.put(v)),
+  putMany:(s,arr) => tx(s,'readwrite', st => { arr.forEach(v => st.put(v)); }),
+  del:(s,k) => tx(s,'readwrite', st => st.delete(k)),
+  clear:(s) => tx(s,'readwrite', st => st.clear())
+};
+
+/* Hash nội dung PDF → cùng 1 file trên iPhone/iPad sẽ có cùng ID */
+function hashBuffer(buf){
+  const u = new Uint8Array(buf);
+  let h1 = 0x811c9dc5, h2 = 0x9747b28c;
+  for(let i = 0; i < u.length; i++){
+    const b = u[i];
+    h1 ^= b; h1 = Math.imul(h1, 16777619);
+    h2 = Math.imul(h2 + b + 1, 0x5bd1e995); h2 ^= h2 >>> 15;
+  }
+  return (h1>>>0).toString(16).padStart(8,'0') + (h2>>>0).toString(16).padStart(8,'0') + '-' + u.length.toString(36);
+}
+
+/* ---------- Notebook state ---------- */
+let notebookAll = [];   // gồm cả bản ghi đã xoá (tombstone)
+const visibleNotes = () => notebookAll.filter(n => !n.deleted);
+const nbKey = (pdfId, front) => (pdfId || '_') + '|' + front;
+const curId = () => cur ? cur.id : '';
+
+function findNote(front){
+  const id = curId();
+  return notebookAll.find(n => !n.deleted && n.front === front && (!n.pdfId || n.pdfId === id));
+}
+async function loadNotebook(){ notebookAll = await idb.all('notebook'); }
+
+async function migrateLegacy(){
+  if(store.get('nn_v9_migrated', false)) return;
+  const old = store.get('jpr_notebook', []);
+  if(Array.isArray(old) && old.length){
+    const items = old.filter(n => n && n.front).map(n => ({
+      key: nbKey('', n.front), type:'word', front:n.front, reading:n.reading||'', meaning:n.meaning||'',
+      extra:n.extra||'', pdfId:'', pdfName:'', ts:n.ts||Date.now(), updatedAt:n.ts||Date.now(), deleted:false
+    }));
+    const have = new Set(notebookAll.map(n => n.key));
+    const fresh = items.filter(n => !have.has(n.key));
+    if(fresh.length){ await idb.putMany('notebook', fresh); notebookAll.push(...fresh); }
+  }
+  store.set('nn_v9_migrated', true);
+}
+
+/* ---------- Tool Modes ---------- */
+let currentMode = 'read';
+let penColor = '#ef4444';
+
+function setMode(m){
+  currentMode = m;
+  ['modeRead','modePen','modeHl','modeEraser'].forEach(id => $(id).classList.remove('active-tool'));
+  $({read:'modeRead', pen:'modePen', hl:'modeHl', eraser:'modeEraser'}[m]).classList.add('active-tool');
+  document.querySelectorAll('.page').forEach(el => el.classList.toggle('drawing-mode', m !== 'read'));
+  hidePopup();
+  $('selFloat').hidden = true;
+}
+$('modeRead').onclick = () => setMode('read');
+$('modePen').onclick = () => setMode('pen');
+$('modeHl').onclick = () => setMode('hl');
+$('modeEraser').onclick = () => setMode('eraser');
+document.querySelectorAll('.color-dot').forEach(dot => {
+  dot.onclick = () => {
+    document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('on'));
+    dot.classList.add('on');
+    penColor = dot.dataset.color;
+    if(currentMode === 'read' || currentMode === 'eraser') setMode('pen');
+  };
+});
+
+/* ---------- PDF State ---------- */
+let pdf = null;
+let cur = null;            // {id, name, page, savedPage}
+let strokesRec = null;     // {pdfId, pages:{num:{strokes, updatedAt}}}
+let pages = [];
+let scale = 1;
+const undoStack = [];
+const MAX_UNDO = 100;
+
+/* ---------- Auto-save: strokes & reading position ---------- */
+let strokeTimer = 0, strokeDirty = false;
+function commitPageStrokes(p){
+  if(!strokesRec) return;
+  strokesRec.pages[p.num] = {strokes: p.strokes, updatedAt: Date.now()};
+  strokeDirty = true;
+  clearTimeout(strokeTimer);
+  strokeTimer = setTimeout(flushStrokes, 500);
+}
+async function flushStrokes(){
+  clearTimeout(strokeTimer);
+  if(!strokeDirty || !strokesRec) return;
+  strokeDirty = false;
+  try{ await idb.put('strokes', strokesRec); }
+  catch(e){ strokeDirty = true; toast('⚠️ Không lưu được nét viết: ' + e.message); }
+}
+let posTimer = 0;
+function queuePos(){ clearTimeout(posTimer); posTimer = setTimeout(flushPos, 600); }
+async function flushPos(){
+  clearTimeout(posTimer);
+  if(!cur || cur.page === cur.savedPage) return;
+  try{
+    const m = await idb.get('pdfs', cur.id);
+    if(!m) return;
+    m.page = cur.page; m.posUpdatedAt = Date.now(); m.openedAt = Date.now();
+    await idb.put('pdfs', m);
+    cur.savedPage = cur.page;
+  }catch{}
+}
+function flushAll(){ flushStrokes(); flushPos(); }
+document.addEventListener('visibilitychange', () => { if(document.hidden) flushAll(); });
+window.addEventListener('pagehide', flushAll);
+
+/* ---------- Undo ---------- */
+function pushUndo(p, before){
+  undoStack.push({pageNum:p.num, strokes:before});
+  if(undoStack.length > MAX_UNDO) undoStack.shift();
+  $('undoBtn').disabled = false;
+}
+function undo(){
+  const action = undoStack.pop();
+  if(!action) return;
+  const p = pages.find(x => x.num === action.pageNum);
+  if(!p) return;
+  p.strokes = action.strokes;
+  redrawStrokes(p);
+  commitPageStrokes(p);
+  $('undoBtn').disabled = undoStack.length === 0;
+}
+$('undoBtn').onclick = undo;
+document.addEventListener('keydown', e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){
+    const tag = e.target?.tagName?.toLowerCase();
+    if(tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) return;
+    e.preventDefault();
+    undo();
+  }
+});
+
+/* ---------- Theme ---------- */
+document.body.dataset.theme = store.get('jpr_theme', 'light');
+function updateThemeButton(){
+  const dark = document.body.dataset.theme === 'dark';
+  $('themeBtn').textContent = dark ? '☀️ Nền sáng' : '🌙 Nền tối';
+  $('themeBtn').title = dark ? 'Chuyển sang nền trắng' : 'Chuyển sang nền đen';
+}
+$('themeBtn').onclick = () => {
+  document.body.dataset.theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  store.set('jpr_theme', document.body.dataset.theme);
+  updateThemeButton();
+};
+updateThemeButton();
+
+const scroller = $('scroller'), pagesEl = $('pages');
+
+async function initWorker(){
+  if(!window.pdfjsLib) return;
+  const direct = CDN + 'pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = direct;   // mặc định: dùng trực tiếp (có fallback fake worker)
+  try{
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(direct, {signal: ctl.signal});
+    clearTimeout(to);
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const t = await r.text();
+    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], {type:'text/javascript'}));
+  }catch(e){ console.warn('Worker blob failed, dùng URL trực tiếp', e); }
+}
+const workerReady = initWorker().catch(e => console.error(e));
+
+const loadingHTML = '<div style="color:#64748b;margin-top:40px"><span class="spin"></span>Đang mở PDF…</div>';
+
+/* ---------- Open a new PDF from file picker (auto-saves into device storage) ---------- */
+async function openPdf(file){
+  if(!file) return;
+  await flushStrokes(); await flushPos();
+  $('fname').textContent = file.name;
+  $('drop').style.display = 'none';
+  pagesEl.innerHTML = loadingHTML;
+
+  let buffer;
+  try{ buffer = await file.arrayBuffer(); }
+  catch(e){ pagesEl.innerHTML = ''; $('drop').style.display = ''; alert('Không đọc được file: ' + e.message); return; }
+
+  const id = hashBuffer(buffer);
+  let meta = null;
+  try{ meta = await idb.get('pdfs', id); }catch{}
+  const isNew = !meta;
+  const now = Date.now();
+  if(!meta){
+    meta = {id, name:file.name, size:file.size, addedAt:now, openedAt:now, page:1, pages:0, posUpdatedAt:0, hasBlob:false};
+  }
+  meta.openedAt = now;
+
+  if(!meta.hasBlob){
+    try{
+      await idb.put('blobs', {id, blob:new Blob([buffer], {type:'application/pdf'})});
+      meta.hasBlob = true;
+    }catch(e){
+      alert('⚠️ Không lưu được file PDF vào bộ nhớ thiết bị (có thể đã đầy hoặc đang ở chế độ riêng tư).\nBạn vẫn đọc được bình thường, nhưng lần sau phải mở lại file.');
+    }
+  }
+
+  if(isNew){
+    // Nhập dữ liệu cũ từ V8 (khoá theo tên_dung lượng)
+    try{
+      const lid = file.name + '_' + file.size;
+      const lp = store.get('jpr_pos_' + lid, 0);
+      if(lp){ meta.page = lp; meta.posUpdatedAt = 1; }
+      const ls = store.get('jpr_strokes_' + lid, null);
+      if(ls && typeof ls === 'object'){
+        const po = {};
+        for(const k of Object.keys(ls)) po[k] = {strokes: ls[k], updatedAt: 1};
+        await idb.put('strokes', {pdfId:id, pages:po});
+      }
+    }catch{}
+  }
+  try{ await idb.put('pdfs', meta); }catch{}
+  await loadDoc(meta, buffer);
+}
+
+/* ---------- Open from library (no need to pick file again) ---------- */
+async function openFromLibrary(id){
+  await flushStrokes(); await flushPos();
+  const meta = await idb.get('pdfs', id);
+  if(!meta) return false;
+  if(!meta.hasBlob){
+    toast('Máy này chưa có file PDF đó. Bấm 📂 Mở PDF và chọn lại đúng file – ghi chú & nét viết sẽ tự khớp lại.', 6000);
+    return false;
+  }
+  const rec = await idb.get('blobs', id);
+  if(!rec || !rec.blob){
+    meta.hasBlob = false; await idb.put('pdfs', meta).catch(() => {});
+    renderLibrary();
+    toast('Không đọc được file đã lưu. Hãy mở lại PDF bằng 📂 Mở PDF.', 6000);
+    return false;
+  }
+  $('fname').textContent = meta.name;
+  $('drop').style.display = 'none';
+  pagesEl.innerHTML = loadingHTML;
+  const buffer = await rec.blob.arrayBuffer();
+  meta.openedAt = Date.now();
+  await idb.put('pdfs', meta).catch(() => {});
+  return loadDoc(meta, buffer);
+}
+
+async function loadDoc(meta, buffer){
+  try{ await workerReady; }catch{}
+  try{ if(pdf) pdf.destroy(); }catch{}
+  try{
+    if(!window.pdfjsLib) throw new Error('Không tải được thư viện pdf.js (kiểm tra kết nối mạng / chặn CDN).');
+    const tryOpen = () => {
+      const task = pdfjsLib.getDocument({data: new Uint8Array(buffer.slice(0)), cMapUrl: CMAP_URL, cMapPacked: true});
+      const to = new Promise((_, rej) => setTimeout(() => rej(new Error('Hết thời gian chờ mở PDF')), 20000));
+      return Promise.race([task.promise, to]);
+    };
+    try{ pdf = await tryOpen(); }
+    catch(e1){
+      console.warn('Mở PDF lần 1 lỗi, thử lại bằng worker URL trực tiếp', e1);
+      pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + 'pdf.worker.min.js';
+      pdf = await tryOpen();
+    }
+  }catch(e){
+    pdf = null; cur = null; pages = [];
+    pagesEl.innerHTML = '';
+    $('drop').style.display = '';
+    alert('Không mở được file PDF: ' + e.message);
+    return false;
+  }
+  cur = {id: meta.id, name: meta.name, page: meta.page || 1, savedPage: meta.page || 1};
+  store.set('nn_last', meta.id);
+  undoStack.length = 0;
+  $('undoBtn').disabled = true;
+
+  strokesRec = null;
+  try{ strokesRec = await idb.get('strokes', meta.id); }catch{}
+  if(!strokesRec) strokesRec = {pdfId: meta.id, pages: {}};
+
+  const sizes = await Promise.all(Array.from({length: pdf.numPages}, async (_, i) => {
+    const p = await pdf.getPage(i + 1); const v = p.getViewport({scale:1}); return {w:v.width, h:v.height};
+  }));
+  pagesEl.innerHTML = '';
+  pages = sizes.map((s, i) => {
+    const num = i + 1;
+    const div = document.createElement('div');
+    div.className = 'page' + (currentMode !== 'read' ? ' drawing-mode' : '');
+    const canvas = document.createElement('canvas'); canvas.className = 'pdf-canvas';
+    const drawCanvas = document.createElement('canvas'); drawCanvas.className = 'draw-canvas';
+    const tl = document.createElement('div'); tl.className = 'textLayer';
+    div.append(canvas, tl, drawCanvas);
+    pagesEl.appendChild(div);
+    const pObj = {
+      num, div, canvas, drawCanvas, strokes: strokesRec.pages[num]?.strokes || [],
+      tl, w1:s.w, h1:s.h, scale:null, pendingScale:null, token:0, task:null
+    };
+    attachDrawingEvents(pObj);
+    return pObj;
+  });
+  $('pageTotal').textContent = '/ ' + pdf.numPages;
+  $('pageNum').max = pdf.numPages;
+  scale = (scroller.clientWidth - 56) / pages[0].w1;
+  scale = Math.max(0.5, Math.min(scale, 3));
+  layout();
+  goPage(cur.page);
+
+  // cập nhật số trang vào thư viện
+  try{
+    const m = await idb.get('pdfs', meta.id);
+    if(m && m.pages !== pdf.numPages){ m.pages = pdf.numPages; await idb.put('pdfs', m); }
+  }catch{}
+  renderLibrary();
+  return true;
+}
+
+function attachDrawingEvents(p){
+  const dc = p.drawCanvas;
+  let drawing = false, curStroke = null, gestureBefore = null, changed = false, rect = null, raf = 0;
+  const getPt = e => ({ x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.height });
+  function seg(){            // chỉ vẽ đoạn mới nhất (nét bút), không vẽ lại cả trang
+    const ctx = dc.getContext('2d'), W = dc.width, H = dc.height, pts = curStroke.pts, n = pts.length;
+    ctx.strokeStyle = curStroke.color; ctx.lineWidth = curStroke.width * W; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if(n < 3){ ctx.moveTo(pts[0].x*W, pts[0].y*H); ctx.lineTo(pts[n-1].x*W, pts[n-1].y*H); }
+    else{ const a = pts[n-3], b = pts[n-2], c = pts[n-1];
+      ctx.moveTo((a.x+b.x)/2*W, (a.y+b.y)/2*H); ctx.quadraticCurveTo(b.x*W, b.y*H, (b.x+c.x)/2*W, (b.y+c.y)/2*H); }
+    ctx.stroke();
+  }
+  dc.addEventListener('pointerdown', e => {
+    if(currentMode === 'read') return;
+    if(e.pointerType === 'touch'){ touchScrollStart(e); return; }
+    lastPenTs = Date.now(); tScroll = null; stopInertia();
+    e.preventDefault();
+    dc.setPointerCapture(e.pointerId);
+    drawing = true; changed = false;
+    rect = dc.getBoundingClientRect();
+    gestureBefore = p.strokes.slice();
+    const pt = getPt(e);
+    if(currentMode === 'eraser'){ const n0 = p.strokes.length; eraseAt(p, pt); if(p.strokes.length !== n0) changed = true; return; }
+    curStroke = {
+      type: currentMode,
+      color: currentMode === 'hl' ? 'rgba(250, 204, 21, 0.38)' : penColor,
+      width: currentMode === 'hl' ? 0.022 : 0.003,
+      pts: [pt]
+    };
+    p.strokes.push(curStroke); changed = true;
+    if(currentMode === 'hl') redrawStrokes(p); else seg();
+  });
+  dc.addEventListener('pointermove', e => {
+    if(!drawing) return;
+    e.preventDefault();
+    const evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [e];
+    if(currentMode === 'eraser'){
+      for(const ev of (evs.length ? evs : [e])){ const n0 = p.strokes.length; eraseAt(p, getPt(ev)); if(p.strokes.length !== n0) changed = true; }
+      return;
+    }
+    if(!curStroke) return;
+    for(const ev of (evs.length ? evs : [e])){ curStroke.pts.push(getPt(ev)); if(curStroke.type !== 'hl') seg(); }
+    if(curStroke.type === 'hl' && !raf) raf = requestAnimationFrame(() => { raf = 0; redrawStrokes(p); });
+  });
+  const endDraw = () => {
+    if(!drawing) return;
+    drawing = false; curStroke = null;
+    if(changed && gestureBefore){ redrawStrokes(p); pushUndo(p, gestureBefore); commitPageStrokes(p); }
+    gestureBefore = null;
+  };
+  dc.addEventListener('pointerup', endDraw);
+  dc.addEventListener('pointercancel', endDraw);
+}
+
+/* Chống chạm nhầm: ngón tay / lòng bàn tay không vẽ; ngón tay kéo để cuộn (bỏ qua khi bút vừa hoạt động) */
+let lastPenTs = 0, tScroll = null;
+let inertiaRaf = 0;
+function stopInertia(){ if(inertiaRaf){ cancelAnimationFrame(inertiaRaf); inertiaRaf = 0; } }
+function touchScrollStart(e){
+  stopInertia();
+  if(Date.now() - lastPenTs < 800) return;
+  tScroll = {id:e.pointerId, x:e.clientX, y:e.clientY, sx:scroller.scrollLeft, sy:scroller.scrollTop, moved:false, ly:e.clientY, lt:performance.now(), vy:0};
+}
+document.addEventListener('pointermove', e => {
+  if(e.pointerType === 'pen') lastPenTs = Date.now();
+  if(!tScroll || e.pointerId !== tScroll.id) return;
+  if(Date.now() - lastPenTs < 800){ tScroll = null; return; }
+  const dx = e.clientX - tScroll.x, dy = e.clientY - tScroll.y;
+  if(!tScroll.moved && Math.hypot(dx, dy) < 14) return;
+  tScroll.moved = true; scroller.scrollTop = tScroll.sy - dy; scroller.scrollLeft = tScroll.sx - dx;
+  const now = performance.now(), dt = Math.max(1, now - tScroll.lt);
+  tScroll.vy = 0.8 * tScroll.vy + 0.2 * ((e.clientY - tScroll.ly) / dt); tScroll.ly = e.clientY; tScroll.lt = now;
+}, {passive:true});
+['pointerup','pointercancel'].forEach(ev => document.addEventListener(ev, e => {
+  if(!tScroll || e.pointerId !== tScroll.id) return;
+  let v = -tScroll.vy * 16, moved = tScroll.moved; tScroll = null;       // px / frame
+  if(!moved || Math.abs(v) < 1) return;
+  const step = () => { scroller.scrollTop += v; v *= 0.95; inertiaRaf = Math.abs(v) > 0.4 ? requestAnimationFrame(step) : 0; };
+  inertiaRaf = requestAnimationFrame(step);
+}));
+
+function eraseAt(p, pt){
+  const before = p.strokes.length;
+  p.strokes = p.strokes.filter(st => !st.pts.some(q => Math.hypot(q.x - pt.x, q.y - pt.y) < 0.025));
+  if(p.strokes.length !== before) redrawStrokes(p);
+}
+
+function redrawStrokes(p){
+  const dc = p.drawCanvas, ctx = dc.getContext('2d'), W = dc.width, H = dc.height;
+  ctx.clearRect(0, 0, W, H);
+  for(const st of p.strokes){
+    const q = st.pts, n = q.length; if(!n) continue;
+    ctx.beginPath();
+    ctx.strokeStyle = st.color; ctx.lineWidth = st.width * W; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.moveTo(q[0].x*W, q[0].y*H);
+    if(n === 1) ctx.lineTo(q[0].x*W, q[0].y*H);
+    else{
+      for(let i = 1; i < n - 1; i++) ctx.quadraticCurveTo(q[i].x*W, q[i].y*H, (q[i].x+q[i+1].x)/2*W, (q[i].y+q[i+1].y)/2*H);
+      ctx.lineTo(q[n-1].x*W, q[n-1].y*H);
+    }
+    ctx.stroke();
+  }
+}
+
+function layout(){
+  for(const p of pages){
+    p.div.style.width = (p.w1 * scale) + 'px';
+    p.div.style.height = (p.h1 * scale) + 'px';
+  }
+  $('zoomLbl').textContent = Math.round(scale * 100) + '%';
+  renderVisible();
+}
+
+function releasePage(p){
+  if(p.scale === null && !p.task) return;
+  p.token++; if(p.task){ try{ p.task.cancel(); }catch{} p.task = null; }
+  p.canvas.width = p.canvas.height = 0; p.drawCanvas.width = p.drawCanvas.height = 0;
+  p.tl.innerHTML = ''; p.div.querySelectorAll('.saved-word-mark').forEach(el => el.remove());
+  p.scale = null; p.pendingScale = null;
+}
+function renderVisible(){
+  if(!pdf) return;
+  const st = scroller.scrollTop, vh = scroller.clientHeight;
+  for(const p of pages){
+    const top = p.div.offsetTop - st, bot = top + p.div.offsetHeight;
+    if(bot > -600 && top < vh + 600) renderPage(p);
+    else if(bot < -2500 || top > vh + 2500) releasePage(p);   // giải phóng RAM trang ở xa
+  }
+}
+
+async function renderPage(p){
+  if(p.scale === scale || p.pendingScale === scale) return;
+  const my = scale; p.pendingScale = my;
+  const token = ++p.token;
+  if(p.task){ try{ p.task.cancel(); }catch{} }
+  const myPdf = pdf;
+  try{
+    const page = await myPdf.getPage(p.num);
+    if(token !== p.token || myPdf !== pdf) return;
+    const vp = page.getViewport({scale: my});
+    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(6e6 / (vp.width * vp.height)));
+
+    p.canvas.width = Math.floor(vp.width * dpr);
+    p.canvas.height = Math.floor(vp.height * dpr);
+    p.canvas.style.width = vp.width + 'px';
+    p.canvas.style.height = vp.height + 'px';
+
+    p.drawCanvas.width = p.canvas.width;
+    p.drawCanvas.height = p.canvas.height;
+    p.drawCanvas.style.width = vp.width + 'px';
+    p.drawCanvas.style.height = vp.height + 'px';
+    redrawStrokes(p);
+
+    p.div.style.width = vp.width + 'px';
+    p.div.style.height = vp.height + 'px';
+
+    const ctx = p.canvas.getContext('2d');
+    const task = page.render({canvasContext: ctx, viewport: vp, transform: dpr !== 1 ? [dpr,0,0,dpr,0,0] : null});
+    p.task = task;
+    await task.promise;
+    if(token !== p.token) return;
+
+    const tc = await page.getTextContent();
+    if(token !== p.token) return;
+    p.tl.innerHTML = '';
+    p.tl.style.setProperty('--scale-factor', vp.scale);
+    const tt = pdfjsLib.renderTextLayer({textContentSource: tc, container: p.tl, viewport: vp, textDivs: []});
+    await tt.promise;
+    p.scale = my;
+    renderSavedHighlightsForPage(p);
+  }catch(e){
+    if(!(e && e.name === 'RenderingCancelledException')) console.error(e);
+  }finally{
+    if(p.token === token) p.pendingScale = null;
+  }
+}
+
+function currentPage(){
+  const st = scroller.scrollTop; let best = 1, bd = Infinity;
+  for(const p of pages){
+    const top = p.div.offsetTop - st, bot = top + p.div.offsetHeight;
+    const d = Math.abs(top - 8);
+    if(bot > 40 && d < bd){ bd = d; best = p.num; }
+  }
+  return best;
+}
+function goPage(n){
+  if(!pages.length) return;
+  n = Math.max(1, Math.min(pages.length, n|0));
+  const p = pages[n-1];
+  scroller.scrollTop = p.div.offsetTop - 8;
+  $('pageNum').value = n;
+  renderVisible();
+}
+function setScale(ns){
+  if(!pdf) return;
+  const ratio = scroller.scrollTop / Math.max(1, scroller.scrollHeight);
+  scale = Math.max(0.4, Math.min(4, ns));
+  layout();
+  scroller.scrollTop = ratio * scroller.scrollHeight;
+  renderVisible();
+}
+
+let raf = 0;
+scroller.addEventListener('scroll', () => {
+  if(raf) return;
+  raf = requestAnimationFrame(() => {
+    raf = 0; renderVisible();
+    if(pdf && cur){
+      const n = currentPage();
+      $('pageNum').value = n;
+      if(n !== cur.page){ cur.page = n; queuePos(); }
+    }
+  });
+});
+
+$('openBtn').onclick = () => $('file').click();
+$('file').onchange = e => { openPdf(e.target.files[0]); e.target.value = ''; };
+$('prev').onclick = () => goPage(currentPage() - 1);
+$('next').onclick = () => goPage(currentPage() + 1);
+$('pageNum').onchange = e => goPage(+e.target.value);
+$('zoomIn').onclick = () => setScale(scale * 1.15);
+$('zoomOut').onclick = () => setScale(scale / 1.15);
+$('fit').onclick = () => pdf && setScale((scroller.clientWidth - 56) / pages[0].w1);
+$('closePanel').onclick = () => $('panel').classList.add('hidden');
+window.addEventListener('resize', () => renderVisible());
+['dragenter','dragover'].forEach(ev => scroller.addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev => scroller.addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+scroller.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if(f && /pdf$/i.test(f.name)) openPdf(f); });
+
+/* ---------- Ultra-Fast Gemini API ---------- */
+let activeWordCtrl = null;
+let activeSentCtrl = null;
+
+async function callGeminiFast({userPrompt, maxTokens, signal}){
+  if(!settings.apiKey){ const e = new Error('NO_KEY'); e.code = 'NO_KEY'; throw e; }
+  const model = settings.modelFast || DEFAULTS.modelFast;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: maxTokens,
+        thinkingConfig: { thinkingLevel: "minimal" }
+      }
+    })
+  });
+  if(!res.ok){
+    let msg = res.status + '';
+    try{ const j = await res.json(); msg += ': ' + (j.error?.message || ''); }catch{}
+    const e = new Error(msg); e.status = res.status; throw e;
+  }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.map(p => p.text).join('').trim() || '';
+}
+
+function errHTML(e){
+  if(e.name === 'AbortError') return '';
+  if(e.code === 'NO_KEY') return '<div class="err">Chưa có Gemini API key. Bấm ⚙️ để nhập key miễn phí.</div>';
+  let hint = '';
+  if(e.status === 400 || e.status === 403) hint = ' Kiểm tra lại API key trong ⚙️.';
+  else if(e.status === 404) hint = ' Tên model sai, hãy đổi về gemini-3.5-flash-lite trong ⚙️.';
+  else if(e.status === 429) hint = ' Chạm giới hạn lượt gọi/phút, đợi vài giây rồi thử lại.';
+  return `<div class="err">Lỗi: ${esc(e.message)}.${hint}</div>`;
+}
+
+function parsePipeFields(raw, fallbackText){
+  const line = raw.split('\n').map(s => s.trim()).find(Boolean) || '';
+  const parts = line.split('|').map(s => s.trim());
+  if(parts.length >= 4){
+    const hvRaw = parts[2];
+    const hv = (!hvRaw || hvRaw === '-' || hvRaw.toLowerCase() === 'không') ? '' : hvRaw.toUpperCase();
+    return {
+      word: parts[0] || fallbackText,
+      reading: parts[1] === '-' ? '' : parts[1],
+      hv,
+      meaning: parts.slice(3).join(' | ')
+    };
+  }
+  return { word: fallbackText, reading: '', hv: '', meaning: line };
+}
+
+/* ---------- Word Lookup (Tap) ---------- */
+const popup = $('popup');
+const seg = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter('ja', {granularity:'word'}) : null;
+let popupWord = null;
+
+function caretAt(x, y){
+  if(document.caretRangeFromPoint){ const r = document.caretRangeFromPoint(x, y); return r ? {node:r.startContainer, offset:r.startOffset} : null; }
+  if(document.caretPositionFromPoint){ const p = document.caretPositionFromPoint(x, y); return p ? {node:p.offsetNode, offset:p.offset} : null; }
+  return null;
+}
+function charIndexAt(node, offset, x, y){
+  const t = node.textContent;
+  for(const o of [offset, offset - 1]){
+    if(o < 0 || o >= t.length) continue;
+    const r = document.createRange(); r.setStart(node, o); r.setEnd(node, o + 1);
+    for(const b of r.getClientRects()){
+      if(x >= b.left - 4 && x <= b.right + 4 && y >= b.top - 4 && y <= b.bottom + 4) return o;
+    }
+  }
+  return -1;
+}
+const isWordish = s => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}A-Za-z0-9ー々]/u.test(s);
+
+function onTap(e){
+  if(currentMode !== 'read') return;
+  if(e.target.closest('#popup') || e.target.closest('#selFloat')) return;
+  const selTxt = window.getSelection().toString().trim();
+  if(selTxt) return;
+  if(!e.target.closest('.textLayer')){ hidePopup(); return; }
+  const c = caretAt(e.clientX, e.clientY);
+  if(!c || c.node.nodeType !== 3) { hidePopup(); return; }
+  const idx = charIndexAt(c.node, c.offset, e.clientX, e.clientY);
+  if(idx < 0){ hidePopup(); return; }
+  const text = c.node.textContent;
+  let s0 = idx, s1 = idx + 1;
+  if(seg){
+    for(const s of seg.segment(text)){
+      if(idx >= s.index && idx < s.index + s.segment.length){ s0 = s.index; s1 = s.index + s.segment.length; break; }
+    }
+  }
+  const surface = text.slice(s0, s1);
+  if(!isWordish(surface)){ hidePopup(); return; }
+
+  const span = c.node.parentElement;
+  const layer = span.closest('.textLayer');
+  const spans = Array.from(layer.querySelectorAll('span'));
+  const si = spans.indexOf(span);
+  let before = '', after = '';
+  for(let i = Math.max(0, si - 4); i < si; i++) before += spans[i].textContent;
+  for(let i = si + 1; i < Math.min(spans.length, si + 5); i++) after += spans[i].textContent;
+  const full = (before + text + after).replace(/\s+/g, '');
+  const pos = before.replace(/\s+/g, '').length + s0;
+  const shortCtx = full.slice(Math.max(0, pos - 16), Math.min(full.length, pos + surface.length + 16));
+
+  const range = document.createRange(); range.setStart(c.node, s0); range.setEnd(c.node, s1);
+  const rect = range.getBoundingClientRect();
+  popupWord = {surface, shortCtx, rect};
+  lookupWord(popupWord);
+}
+scroller.addEventListener('click', onTap);
+
+function placePopup(rect){
+  popup.hidden = false;
+  const W = popup.offsetWidth, H = popup.offsetHeight;
+  let left = Math.min(Math.max(10, rect.left + rect.width/2 - W/2), window.innerWidth - W - 10);
+  let top = rect.bottom + 8;
+  if(top + H > window.innerHeight - 10) top = Math.max(10, rect.top - H - 8);
+  popup.style.left = left + 'px'; popup.style.top = top + 'px';
+}
+function hidePopup(){
+  if(activeWordCtrl){ activeWordCtrl.abort(); activeWordCtrl = null; }
+  popup.hidden = true;
+  popupWord = null;
+}
+
+async function lookupWord(hit){
+  if(activeWordCtrl) activeWordCtrl.abort();
+  const key = hit.surface + '|' + hit.shortCtx;
+
+  if(wordCache.has(key)){
+    hit.data = wordCache.get(key);
+    renderWordPopup(hit);
+    placePopup(hit.rect);
+    return;
+  }
+
+  popup.innerHTML = `<button class="x" data-act="close">×</button><div class="wd jp">${esc(hit.surface)}</div><div style="margin-top:4px;color:var(--muted);font-size:13px"><span class="spin"></span>Tra nhanh…</div>`;
+  placePopup(hit.rect);
+
+  activeWordCtrl = new AbortController();
+  const t0 = performance.now();
+  try{
+    const prompt = `Từ điển Nhật-Việt siêu gọn. Trả về đúng 1 dòng theo định dạng: từ_gốc|hiragana|ÂM_HÁN_VIỆT_IN_HOA(hoặc - nếu không có kanji)|nghĩa_tiếng_Việt_ngắn_gọn\nVí dụ: 凍える|こごえる|ĐÔNG|đóng băng, cóng lạnh\nTừ: 「${hit.surface}」 trong cụm 「${hit.shortCtx}」`;
+    const raw = await callGeminiFast({ userPrompt: prompt, maxTokens: 95, signal: activeWordCtrl.signal });
+    if(popupWord !== hit) return;
+    const d = parsePipeFields(raw, hit.surface);
+    d.ms = Math.round(performance.now() - t0);
+    wordCache.set(key, d);
+    saveCaches();
+    hit.data = d;
+    renderWordPopup(hit);
+  }catch(e){
+    if(e.name === 'AbortError' || popupWord !== hit) return;
+    popup.innerHTML = `<button class="x" data-act="close">×</button>${errHTML(e)}`;
+    if(e.code === 'NO_KEY') openSettings();
+  }
+  placePopup(hit.rect);
+}
+
+function renderWordPopup(hit){
+  const d = hit.data;
+  const saved = !!findNote(d.word);
+  popup.innerHTML = `
+    <button class="x" data-act="close">×</button>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="wd jp">${esc(d.word)}</span>
+      ${d.hv ? `<span class="badge">${esc(d.hv)}</span>` : ''}
+    </div>
+    ${d.reading ? `<div class="reading jp" style="margin-top:2px;color:#1e40af;font-weight:500">${esc(d.reading)}</div>` : ''}
+    <div style="margin-top:6px;font-weight:600;font-size:15px;color:#0f172a">${esc(d.meaning)}</div>
+    <div class="row" style="align-items:center;justify-content:space-between">
+      <button class="small" data-act="saveWord" ${saved ? 'disabled' : ''}>${saved ? '✓ Đã lưu' : '💾 Lưu sổ tay'}</button>
+      ${d.ms ? `<span style="font-size:11px;color:var(--muted)">⚡ ${d.ms}ms</span>` : ''}
+    </div>`;
+}
+
+popup.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]')?.dataset.act; if(!act) return;
+  if(act === 'close') hidePopup();
+  if(act === 'saveWord' && popupWord?.data){
+    const d = popupWord.data;
+    addNote({type:'word', front:d.word, reading:d.reading, meaning:d.meaning, extra:d.hv || ''});
+    e.target.textContent = '✓ Đã lưu'; e.target.disabled = true;
+  }
+});
+
+/* ---------- Fast Selection Translation ---------- */
+const selFloat = $('selFloat');
+let pendingSelText = '';
+
+function cleanSel(t){
+  return t.replace(/([A-Za-z0-9,.])\s*\n\s*([A-Za-z0-9])/g, '$1 $2').replace(/\s*\n\s*/g, '').trim();
+}
+
+document.addEventListener('selectionchange', () => {
+  if(currentMode !== 'read'){ selFloat.hidden = true; return; }
+  const sel = window.getSelection();
+  if(!sel || sel.isCollapsed || !sel.anchorNode){ selFloat.hidden = true; return; }
+  if(!scroller.contains(sel.anchorNode) || !scroller.contains(sel.focusNode)){ selFloat.hidden = true; return; }
+  const text = cleanSel(sel.toString());
+  if(text.length < 1){ selFloat.hidden = true; return; }
+  pendingSelText = text;
+  hidePopup();
+  const rect = sel.getRangeAt(0).getBoundingClientRect();
+  selFloat.hidden = false;
+  const W = selFloat.offsetWidth || 140;
+  let left = Math.min(Math.max(12, rect.left + rect.width/2 - W/2), window.innerWidth - W - 12);
+  let top = rect.bottom + 10;
+  if(top + 46 > window.innerHeight - 12) top = Math.max(60, rect.top - 50);
+  selFloat.style.left = left + 'px';
+  selFloat.style.top = top + 'px';
+});
+
+selFloat.addEventListener('click', () => {
+  if(!pendingSelText) return;
+  const t = pendingSelText;
+  selFloat.hidden = true;
+  translateSelectionFast(t);
+});
+
+async function translateSelectionFast(text){
+  text = text.slice(0, 1000);
+  $('panel').classList.remove('hidden');
+  showTab('A');
+  const body = $('bodyA');
+  body.scrollTop = 0;
+
+  if(sentCache.has(text)){
+    renderSelectionResult(text, sentCache.get(text), 0);
+    return;
+  }
+
+  if(activeSentCtrl) activeSentCtrl.abort();
+  activeSentCtrl = new AbortController();
+  const t0 = performance.now();
+
+  body.innerHTML = `
+    <div class="src jp">${esc(text)}</div>
+    <div style="color:var(--muted);font-size:14px"><span class="spin"></span>Đang phiên âm & dịch nhanh…</div>
+  `;
+
+  try{
+    const prompt = `Phiên âm và dịch nhanh tiếng Nhật sang tiếng Việt, KHÔNG giải thích ngữ pháp. Trả về đúng 1 dòng theo định dạng:
+văn_bản_gốc|toàn_bộ_phiên_âm_hiragana|ÂM_HÁN_VIỆT_IN_HOA_CÁC_CHỮ_KANJI(hoặc - nếu không có kanji)|bản_dịch_tiếng_Việt_tự_nhiên
+Ví dụ từ: 凍える|こごえる|ĐÔNG|Đóng băng, cóng lạnh
+Ví dụ câu: 言葉の意味を文脈から考える。|ことばのいみをぶんみゃくからかんがえる。|NGÔN DIỆP Ý VỊ VĂN MẠCH KHẢO|Suy nghĩ ý nghĩa của từ ngữ dựa theo ngữ cảnh.
+Văn bản: ${text}`;
+
+    const raw = await callGeminiFast({ userPrompt: prompt, maxTokens: 650, signal: activeSentCtrl.signal });
+    const ms = Math.round(performance.now() - t0);
+    const parsed = parsePipeFields(raw, text);
+    sentCache.set(text, parsed);
+    saveCaches();
+    renderSelectionResult(text, parsed, ms);
+  }catch(e){
+    if(e.name === 'AbortError') return;
+    body.innerHTML = `<div class="src jp">${esc(text)}</div>${errHTML(e)}`;
+    if(e.code === 'NO_KEY') openSettings();
+  }
+}
+
+function renderSelectionResult(text, d, ms){
+  const saved = !!findNote(text);
+  const isShortWord = text.length <= 15 && !/[。！？]/.test(text);
+  $('bodyA').innerHTML = `
+    <div class="src jp">${esc(text)}</div>
+    <div class="meta-row">
+      ${d.hv ? `<span class="hv-pill">ÂM HÁN: ${esc(d.hv)}</span>` : ''}
+      ${d.reading ? `<span class="hira-pill jp">${esc(d.reading)}</span>` : ''}
+    </div>
+    <div class="sec" style="display:flex;justify-content:space-between;align-items:center">
+      <span>Dịch tiếng Việt</span>
+      ${ms ? `<span style="font-weight:400;text-transform:none">⚡ ${ms}ms</span>` : ''}
+    </div>
+    <div class="tr">${esc(d.meaning)}</div>
+    ${isShortWord ? `<div style="margin-top:12px"><button class="small" id="saveSelBtn" ${saved ? 'disabled' : ''}>${saved ? '✓ Đã lưu vào sổ tay' : '💾 Lưu vào sổ tay'}</button></div>` : ''}
+  `;
+  const btn = $('saveSelBtn');
+  if(btn){
+    btn.onclick = () => {
+      addNote({type:'word', front:text, reading:d.reading, meaning:d.meaning, extra:d.hv || ''});
+      btn.textContent = '✓ Đã lưu vào sổ tay';
+      btn.disabled = true;
+    };
+  }
+}
+
+/* ---------- Notebook (auto-saved to IndexedDB, linked to the PDF it came from) ---------- */
+function addNote(n){
+  if(findNote(n.front)) return false;
+  const now = Date.now();
+  const pdfId = curId();
+  const key = nbKey(pdfId, n.front);
+  const entry = {
+    key, type:'word', front:n.front, reading:n.reading||'', meaning:n.meaning||'', extra:n.extra||'',
+    pdfId, pdfName: cur ? cur.name : '', ts: now, updatedAt: now, deleted:false
+  };
+  const i = notebookAll.findIndex(x => x.key === key);
+  if(i >= 0) notebookAll[i] = entry; else notebookAll.unshift(entry);
+  idb.put('notebook', entry).catch(e => toast('⚠️ Không lưu được sổ tay: ' + e.message));
+  renderNotebook();
+  refreshAllSavedHighlights();
+  updateBackupBadge();
+  return true;
+}
+function deleteNoteByKey(key){
+  const n = notebookAll.find(x => x.key === key);
+  if(!n) return;
+  n.deleted = true; n.updatedAt = Date.now();
+  idb.put('notebook', n).catch(() => {});
+}
+
+const savedNoteCard = $('savedNoteCard');
+let activeSavedWord = '';
+function closeSavedNoteCard(){ savedNoteCard.hidden = true; activeSavedWord = ''; }
+
+function openSavedNoteCard(note, rect){
+  if(!note) return;
+  activeSavedWord = note.front;
+  savedNoteCard.innerHTML = `
+    <div class="sn-head">
+      <span>📒 Từ vựng đã lưu${note.ts ? ` · ${esc(fmtDate(note.ts))}` : ''}</span>
+      <button class="sn-x" type="button" data-sn="close" aria-label="Đóng">×</button>
+    </div>
+    <div class="sn-word jp">${esc(note.front)}</div>
+    ${note.reading ? `<div class="reading jp" style="margin-top:2px;color:#1d4ed8;font-weight:600">${esc(note.reading)}</div>` : ''}
+    ${note.extra ? `<div style="margin-top:4px;font-size:12px;color:#92400e;font-weight:700">${esc(note.extra)}</div>` : ''}
+    <div class="sn-meaning">${esc(note.meaning || 'Chưa có nghĩa')}</div>
+    <div class="sn-actions">
+      <button class="sn-delete" type="button" data-sn="delete">🗑 Xóa khỏi sổ tay</button>
+    </div>`;
+  savedNoteCard.hidden = false;
+  const W = savedNoteCard.offsetWidth, H = savedNoteCard.offsetHeight;
+  let left = rect ? rect.left : 12;
+  let top = rect ? rect.bottom + 8 : 70;
+  left = Math.min(Math.max(10, left), window.innerWidth - W - 10);
+  if(top + H > window.innerHeight - 10) top = Math.max(10, (rect ? rect.top : 70) - H - 8);
+  savedNoteCard.style.left = left + 'px';
+  savedNoteCard.style.top = top + 'px';
+}
+
+savedNoteCard.addEventListener('click', e => {
+  const action = e.target.closest('[data-sn]')?.dataset.sn;
+  if(action === 'close'){
+    closeSavedNoteCard();
+  }else if(action === 'delete' && activeSavedWord){
+    const word = activeSavedWord;
+    const note = findNote(word);
+    if(note) deleteNoteByKey(note.key);
+    closeSavedNoteCard();
+    renderNotebook();
+    refreshAllSavedHighlights();
+    if(popupWord?.data && popupWord.data.word === word) renderWordPopup(popupWord);
+  }
+});
+
+/* Tô vàng: chỉ các từ đã lưu từ PDF này (và từ cũ từ V8 chưa gắn PDF) */
+function renderSavedHighlightsForPage(p){
+  if(!p || !p.tl) return;
+  p.div.querySelectorAll('.saved-word-mark').forEach(el => el.remove());
+  const id = curId();
+  const words = [...new Set(visibleNotes()
+    .filter(n => n.type === 'word' && n.front && (!n.pdfId || n.pdfId === id))
+    .map(n => String(n.front).trim())
+    .filter(w => w.length > 0 && w.length <= 30))];
+  if(!words.length) return;
+
+  const pageRect = p.div.getBoundingClientRect();
+  const walker = document.createTreeWalker(p.tl, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  for(const node of nodes){
+    const value = node.nodeValue || '';
+    if(!value.trim()) continue;
+    for(const word of words){
+      let from = 0, at;
+      while((at = value.indexOf(word, from)) !== -1){
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + word.length);
+        for(const rect of range.getClientRects()){
+          if(rect.width < 1 || rect.height < 1) continue;
+          const mark = document.createElement('div');
+          mark.className = 'saved-word-mark';
+          mark.style.left = (rect.left - pageRect.left) + 'px';
+          mark.style.top = (rect.top - pageRect.top) + 'px';
+          mark.style.width = rect.width + 'px';
+          mark.style.height = rect.height + 'px';
+          mark.title = 'Nhấn để xem thông tin · ' + word;
+          mark.setAttribute('role', 'button');
+          mark.setAttribute('aria-label', 'Xem từ đã lưu: ' + word);
+          mark.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const note = findNote(word);
+            if(!note) return;
+            if(!savedNoteCard.hidden && activeSavedWord === word) closeSavedNoteCard();
+            else openSavedNoteCard(note, mark.getBoundingClientRect());
+          });
+          p.div.appendChild(mark);
+        }
+        from = at + word.length;
+      }
+    }
+  }
+}
+function refreshAllSavedHighlights(){
+  for(const p of pages){ if(p.scale !== null) renderSavedHighlightsForPage(p); }
+}
+
+/* ---------- Mazii-style Quick Lookup Box ---------- */
+const maziiBar = $('maziiBar');
+const maziiInput = $('maziiInput');
+const maziiResult = $('maziiResult');
+const maziiToggleBtn = $('maziiToggleBtn');
+let activeMaziiCtrl = null;
+
+function openMaziiBar(prefill){
+  maziiBar.hidden = false;
+  if(typeof prefill === 'string' && prefill.trim()) maziiInput.value = prefill.trim();
+  setTimeout(() => { maziiInput.focus(); maziiInput.select(); }, 20);
+}
+function closeMaziiBar(){
+  if(activeMaziiCtrl){ activeMaziiCtrl.abort(); activeMaziiCtrl = null; }
+  maziiBar.hidden = true;
+}
+
+async function runMaziiLookup(rawQuery){
+  const q = String(rawQuery ?? '').trim();
+  if(!q){ maziiInput.focus(); return; }
+  const key = 'MZ|' + q;
+  maziiResult.hidden = false;
+
+  if(wordCache.has(key)){ renderMaziiResult(q, wordCache.get(key), 0); return; }
+
+  if(activeMaziiCtrl) activeMaziiCtrl.abort();
+  activeMaziiCtrl = new AbortController();
+  const t0 = performance.now();
+  maziiResult.innerHTML = `<div style="color:var(--muted);font-size:13px"><span class="spin"></span>Đang tra 「${esc(q)}」…</div>`;
+
+  try{
+    const prompt = `Từ điển Nhật-Việt siêu gọn. Trả về đúng 1 dòng theo định dạng: từ_gốc|hiragana|ÂM_HÁN_VIỆT_IN_HOA(hoặc - nếu không có kanji)|nghĩa_tiếng_Việt_ngắn_gọn
+Ví dụ: 素顔|すがお|TỐ NHAN|Khuôn mặt mộc, mặt thật
+Từ cần tra: 「${q}」`;
+    const raw = await callGeminiFast({ userPrompt: prompt, maxTokens: 95, signal: activeMaziiCtrl.signal });
+    const d = parsePipeFields(raw, q);
+    d.ms = Math.round(performance.now() - t0);
+    wordCache.set(key, d);
+    saveCaches();
+    renderMaziiResult(q, d, d.ms);
+  }catch(e){
+    if(e.name === 'AbortError') return;
+    maziiResult.innerHTML = errHTML(e);
+    if(e.code === 'NO_KEY') openSettings();
+  }
+}
+
+function renderMaziiResult(query, d, ms){
+  const wordLabel = d.word || query;
+  const saved = !!findNote(wordLabel);
+  maziiResult.innerHTML = `
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="jp" style="font-size:19px;font-weight:700;color:#0f172a">${esc(wordLabel)}</span>
+      ${d.hv ? `<span class="badge">${esc(d.hv)}</span>` : ''}
+      ${d.reading ? `<span class="hira-pill jp">${esc(d.reading)}</span>` : ''}
+    </div>
+    <div style="margin-top:6px;font-weight:600;font-size:15px;color:#0f172a">${esc(d.meaning)}</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px">
+      <button class="small" id="mzSaveBtn" type="button" ${saved ? 'disabled' : ''}>${saved ? '✓ Đã lưu' : '💾 Lưu sổ tay'}</button>
+      ${ms ? `<span style="font-size:11px;color:var(--muted)">⚡ ${ms}ms</span>` : ''}
+    </div>
+  `;
+  const saveBtn = $('mzSaveBtn');
+  if(saveBtn){
+    saveBtn.onclick = () => {
+      addNote({type:'word', front:wordLabel, reading:d.reading, meaning:d.meaning, extra:d.hv || ''});
+      saveBtn.textContent = '✓ Đã lưu';
+      saveBtn.disabled = true;
+    };
+  }
+}
+
+maziiToggleBtn.onclick = () => {
+  if(!maziiBar.hidden){ closeMaziiBar(); }
+  else{
+    const sel = cleanSel(window.getSelection()?.toString() || '');
+    openMaziiBar(sel && sel.length <= 25 ? sel : '');
+  }
+};
+$('maziiCloseBtn').onclick = closeMaziiBar;
+$('maziiClear').onclick = () => {
+  maziiInput.value = '';
+  maziiResult.hidden = true;
+  maziiResult.innerHTML = '';
+  maziiInput.focus();
+};
+$('maziiSearchBtn').onclick = () => runMaziiLookup(maziiInput.value);
+maziiInput.addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); runMaziiLookup(maziiInput.value); }
+  else if(e.key === 'Escape'){ closeMaziiBar(); }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    if(!savedNoteCard.hidden) closeSavedNoteCard();
+    if(!$('dataModal').hidden) $('dataModal').hidden = true;
+  }
+});
+window.addEventListener('resize', () => { if(!savedNoteCard.hidden) closeSavedNoteCard(); });
+
+/* ---------- Notebook UI ---------- */
+function renderNotebook(){
+  const list = visibleNotes().sort((a,b) => (b.ts||0) - (a.ts||0));
+  $('nbCount').textContent = list.length;
+  const body = $('bodyN');
+  if(!list.length){ body.innerHTML = '<div class="empty">Chưa có từ nào.<br>Chạm vào từ trên PDF → bấm 💾 để lưu.</div>'; return; }
+  body.innerHTML = `
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <button class="small" data-nb="export">⬇️ Xuất TSV (Anki)</button>
+      <button class="small" data-nb="clear">🗑 Xoá hết</button>
+    </div>` + list.map(n => `
+    <div class="nb-item">
+      <div class="t"><div><span class="k jp">${esc(n.front)}</span> ${n.extra ? `<span class="badge">${esc(n.extra)}</span>` : ''}
+        <div class="reading jp">${esc(n.reading)}</div></div>
+        <button class="small" data-nb="del" data-key="${esc(n.key)}">×</button></div>
+      <div style="margin-top:4px">${esc(n.meaning)}</div>
+      ${n.pdfName ? `<div class="nb-src">📄 ${esc(n.pdfName)}</div>` : ''}
+    </div>`).join('');
+}
+$('bodyN').addEventListener('click', e => {
+  const b = e.target.closest('[data-nb]'); if(!b) return;
+  if(b.dataset.nb === 'del'){
+    deleteNoteByKey(b.dataset.key);
+    renderNotebook(); refreshAllSavedHighlights(); updateBackupBadge();
+  }
+  if(b.dataset.nb === 'clear' && confirm('Xoá toàn bộ sổ tay?\n(Nên sao lưu trước nếu bạn chưa có bản backup.)')){
+    const now = Date.now();
+    const changed = [];
+    notebookAll.forEach(n => { if(!n.deleted){ n.deleted = true; n.updatedAt = now; changed.push(n); } });
+    idb.putMany('notebook', changed).catch(() => {});
+    closeSavedNoteCard(); renderNotebook(); refreshAllSavedHighlights(); updateBackupBadge();
+  }
+  if(b.dataset.nb === 'export'){
+    const clean = s => String(s ?? '').replace(/[\t\r\n]+/g, ' ');
+    const tsv = visibleNotes().sort((a,b) => (b.ts||0) - (a.ts||0)).map(n => [n.front, n.reading, n.meaning, n.extra].map(clean).join('\t')).join('\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + tsv], {type:'text/tab-separated-values;charset=utf-8'}));
+    const a = document.createElement('a'); a.href = url; a.download = 'nihongo-notebook.tsv'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+});
+
+/* ---------- Library UI ---------- */
+async function renderLibrary(){
+  let list = [];
+  try{ list = await idb.all('pdfs'); }catch{}
+  list.sort((a,b) => (b.openedAt||0) - (a.openedAt||0));
+  $('libCount').textContent = list.length;
+  const body = $('bodyL');
+  if(!list.length){
+    body.innerHTML = '<div class="empty">Thư viện trống.<br>Mỗi PDF bạn mở sẽ được <b>tự động lưu</b> vào máy,<br>kèm nét viết, từ tô vàng và trang đang đọc.</div>';
+    return;
+  }
+  body.innerHTML = list.map(m => {
+    const isCur = cur && cur.id === m.id;
+    const pg = m.pages ? `Trang ${m.page || 1}/${m.pages}` : `Trang ${m.page || 1}`;
+    return `
+    <div class="lib-item${isCur ? ' current' : ''}">
+      <div class="ln">📄 ${esc(m.name)}</div>
+      <div class="lm">${m.hasBlob ? fmtSize(m.size || 0) : '<span class="dm-warn">⚠️ Chưa có file trên máy này</span>'} · ${pg}<br>Mở lần cuối: ${esc(fmtDate(m.openedAt))}</div>
+      <div class="la">
+        ${m.hasBlob
+          ? `<button class="small go primary" data-lib="open" data-id="${esc(m.id)}">${isCur ? '● Đang mở' : '▶ Mở tiếp'}</button>`
+          : `<button class="small go" data-lib="pick">📂 Chọn lại file PDF</button>`}
+        ${m.hasBlob ? `<button class="small danger" data-lib="rmfile" data-id="${esc(m.id)}" title="Xoá file PDF để giải phóng dung lượng (giữ nét viết & từ vựng)">🗑 Xoá file</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') + '<div class="hint" style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5">«Xoá file» chỉ giải phóng dung lượng; nét viết, highlight, trang đọc và từ vựng vẫn được giữ và tự khớp lại khi bạn mở lại đúng file PDF đó.</div>';
+}
+$('bodyL').addEventListener('click', async e => {
+  const b = e.target.closest('[data-lib]'); if(!b) return;
+  const act = b.dataset.lib, id = b.dataset.id;
+  if(act === 'open'){
+    if(cur && cur.id === id){ if(window.innerWidth <= 920) $('panel').classList.add('hidden'); return; }
+    b.disabled = true;
+    const ok = await openFromLibrary(id);
+    if(ok && window.innerWidth <= 920) $('panel').classList.add('hidden');
+    renderLibrary();
+  }
+  if(act === 'pick') $('file').click();
+  if(act === 'rmfile'){
+    if(!confirm('Xoá file PDF này khỏi máy để giải phóng dung lượng?\nNét viết, highlight, trang đọc và từ vựng vẫn được giữ.')) return;
+    try{
+      await idb.del('blobs', id);
+      const m = await idb.get('pdfs', id);
+      if(m){ m.hasBlob = false; await idb.put('pdfs', m); }
+      toast('Đã xoá file PDF, dữ liệu học vẫn còn.');
+    }catch(err){ toast('Lỗi: ' + err.message); }
+    renderLibrary();
+  }
+});
+
+let curTab = 'A';
+function showTab(t){
+  curTab = t;
+  $('tabA').classList.toggle('on', t === 'A');
+  $('tabN').classList.toggle('on', t === 'N');
+  $('tabL').classList.toggle('on', t === 'L');
+  $('bodyA').hidden = t !== 'A';
+  $('bodyN').hidden = t !== 'N';
+  $('bodyL').hidden = t !== 'L';
+  $('tabC').classList.toggle('on', t === 'C');
+  $('bodyC').hidden = t !== 'C';
+  if(t === 'L') renderLibrary();
+}
+function openTab(t){
+  const p = $('panel');
+  if(!p.classList.contains('hidden') && curTab === t){ p.classList.add('hidden'); return; }
+  p.classList.remove('hidden'); showTab(t);
+}
+$('tabA').onclick = () => openTab('A');
+$('tabN').onclick = () => openTab('N');
+$('tabL').onclick = () => openTab('L');
+$('tabC').onclick = () => openTab('C');
+
+/* ---------- Settings ---------- */
+function openSettings(){
+  $('apiKey').value = settings.apiKey;
+  $('modelFast').value = settings.modelFast;
+  $('modelChat').value = settings.modelChat || '';
+  $('modal').hidden = false;
+}
+$('settingsBtn').onclick = openSettings;
+$('cancelSettings').onclick = () => { $('modal').hidden = true; };
+$('saveSettings').onclick = () => {
+  settings = { apiKey: $('apiKey').value.trim(), modelFast: $('modelFast').value.trim() || DEFAULTS.modelFast, modelChat: $('modelChat').value.trim() };
+  if(typeof updateChatModelLbl === 'function') updateChatModelLbl();
+  store.set('jpr_fast_settings', settings);
+  $('modal').hidden = true;
+};
+
+/* =====================================================================
+   BACKUP / RESTORE / SYNC
+   Định dạng .nnbak :  "NNBK9\n" + uint32 độ dài header + header JSON + các file PDF nối tiếp
+   ===================================================================== */
+const MAGIC = new TextEncoder().encode('NNBK9\n');
+
+async function buildBackup(withPdfs, withKey){
+  await flushStrokes(); await flushPos();
+  const pdfs = await idb.all('pdfs');
+  const strokes = await idb.all('strokes');
+  const notebook = await idb.all('notebook');
+  const parts = [], entries = [];
+  for(const m of pdfs){
+    let blob = null;
+    if(withPdfs && m.hasBlob){
+      const rec = await idb.get('blobs', m.id);
+      if(rec && rec.blob) blob = rec.blob;
+    }
+    entries.push(Object.assign({}, m, {blobSize: blob ? blob.size : 0}));
+    if(blob) parts.push(blob);
+  }
+  const header = {
+    app:'nihongo-note', version:9, createdAt:Date.now(),
+    pdfs:entries, strokes, notebook,
+    settings: withKey ? {apiKey:settings.apiKey, modelFast:settings.modelFast} : {modelFast:settings.modelFast},
+    theme: document.body.dataset.theme
+  };
+  const hb = new TextEncoder().encode(JSON.stringify(header));
+  const len = new ArrayBuffer(4); new DataView(len).setUint32(0, hb.length);
+  const blob = new Blob([MAGIC, len, hb, ...parts], {type:'application/octet-stream'});
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  const name = `NihongoNote-${withPdfs ? 'full' : 'light'}-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.nnbak`;
+  return {blob, name, pdfCount:entries.length, noteCount:notebook.filter(n => !n.deleted).length};
+}
+
+async function readBackup(file){
+  const head = new Uint8Array(await file.slice(0, 10).arrayBuffer());
+  for(let i = 0; i < MAGIC.length; i++){
+    if(head[i] !== MAGIC[i]) throw new Error('Đây không phải file sao lưu của Nihongo Note V9.');
+  }
+  const len = new DataView(head.buffer).getUint32(6);
+  const header = JSON.parse(await file.slice(10, 10 + len).text());
+  let off = 10 + len;
+  for(const e of (header.pdfs || [])){
+    if(e.blobSize > 0){
+      e._blob = file.slice(off, off + e.blobSize, 'application/pdf');
+      off += e.blobSize;
+    }
+  }
+  return header;
+}
+
+async function applyBackup(h, mode){
+  if(mode === 'replace'){
+    for(const s of ['pdfs','blobs','strokes','notebook']) await idb.clear(s);
+  }
+  let nPdf = 0, nNote = 0, nStrokePages = 0;
+
+  for(const e of (h.pdfs || [])){
+    const {_blob, blobSize, ...m} = e;
+    const old = await idb.get('pdfs', m.id);
+    let merged;
+    if(!old){
+      merged = Object.assign({}, m, {hasBlob:false});
+    }else{
+      merged = Object.assign({}, old);
+      if((m.posUpdatedAt||0) > (old.posUpdatedAt||0)){ merged.page = m.page; merged.posUpdatedAt = m.posUpdatedAt; }
+      merged.openedAt = Math.max(old.openedAt||0, m.openedAt||0);
+      if(!merged.pages && m.pages) merged.pages = m.pages;
+    }
+    if(_blob && !merged.hasBlob){
+      await idb.put('blobs', {id:m.id, blob:_blob});
+      merged.hasBlob = true;
+      nPdf++;
+    }
+    await idb.put('pdfs', merged);
+  }
+
+  for(const s of (h.strokes || [])){
+    const old = await idb.get('strokes', s.pdfId);
+    const rec = old || {pdfId:s.pdfId, pages:{}};
+    let changed = !old;
+    for(const k of Object.keys(s.pages || {})){
+      const inc = s.pages[k], cu = rec.pages[k];
+      if(!cu || (inc.updatedAt||0) > (cu.updatedAt||0)){ rec.pages[k] = inc; changed = true; nStrokePages++; }
+    }
+    if(changed) await idb.put('strokes', rec);
+  }
+
+  const existing = new Map((await idb.all('notebook')).map(n => [n.key, n]));
+  const toPut = [];
+  for(const n of (h.notebook || [])){
+    const old = existing.get(n.key);
+    if(!old || (n.updatedAt||n.ts||0) > (old.updatedAt||old.ts||0)){ toPut.push(n); if(!n.deleted) nNote++; }
+  }
+  if(toPut.length) await idb.putMany('notebook', toPut);
+
+  if(h.settings){
+    if(h.settings.apiKey && !settings.apiKey){ settings.apiKey = h.settings.apiKey; store.set('jpr_fast_settings', settings); }
+  }
+  return {nPdf, nNote, nStrokePages};
+}
+
+async function refreshAfterRestore(){
+  await loadNotebook();
+  renderNotebook();
+  await renderLibrary();
+  if(cur){
+    const m = await idb.get('pdfs', cur.id);
+    if(m && m.hasBlob) await openFromLibrary(cur.id);
+  }
+  updateBackupBadge();
+}
+
+/* ---------- Backup UI ---------- */
+function setMsg(html, kind){
+  const el = $('dataMsg');
+  el.innerHTML = html;
+  el.style.color = kind === 'err' ? '#dc2626' : kind === 'ok' ? 'var(--ok)' : 'var(--muted)';
+}
+
+async function updateStats(){
+  const el = $('dataStat');
+  let pdfs = [], used = 0, quota = 0, persisted = null;
+  try{ pdfs = await idb.all('pdfs'); }catch{}
+  try{ const est = await navigator.storage?.estimate?.(); used = est?.usage || 0; quota = est?.quota || 0; }catch{}
+  try{ persisted = await navigator.storage?.persisted?.(); }catch{}
+  const files = pdfs.filter(p => p.hasBlob).length;
+  const last = store.get('nn_last_backup', 0);
+  const days = last ? Math.floor((Date.now() - last) / 86400000) : null;
+  const stale = !last || days >= 7;
+  el.innerHTML = `
+    📚 <b>${pdfs.length}</b> PDF (${files} có file) · 📒 <b>${visibleNotes().length}</b> từ vựng<br>
+    💽 Đang dùng: <b>${fmtSize(used)}</b>${quota ? ' / ' + fmtSize(quota) : ''}<br>
+    🔒 Lưu bền vững: ${persisted === null ? '<i>không rõ</i>' : persisted ? '<span class="dm-ok">Đã bật</span>' : '<span class="dm-warn">Chưa bật</span>'}<br>
+    🗓 Sao lưu gần nhất: ${last ? fmtDate(last) + (days >= 1 ? ` (${days} ngày trước)` : ' (hôm nay)') : '<span class="dm-warn">Chưa từng</span>'}
+    ${stale && (pdfs.length || visibleNotes().length) ? '<br><span class="dm-warn">⚠️ Nên sao lưu ngay để tránh mất dữ liệu.</span>' : ''}`;
+}
+
+function updateBackupBadge(){
+  const last = store.get('nn_last_backup', 0);
+  const hasData = visibleNotes().length > 0 || strokesRec;
+  const stale = hasData && (Date.now() - last > 7 * 86400000);
+  $('dataBtn').textContent = '💾 Dữ liệu' + (stale ? ' ⚠️' : '');
+}
+
+$('dataBtn').onclick = () => { $('dataModal').hidden = false; setMsg(''); updateStats(); };
+$('dataClose').onclick = () => { $('dataModal').hidden = true; };
+$('dataModal').addEventListener('click', e => { if(e.target === $('dataModal')) $('dataModal').hidden = true; });
+
+$('persistBtn').onclick = async () => {
+  try{
+    const ok = await navigator.storage?.persist?.();
+    setMsg(ok ? '✓ Trình duyệt đã đồng ý giữ dữ liệu lâu dài.' : 'Trình duyệt chưa cấp quyền. Hãy thêm app vào Màn hình chính (iPhone/iPad) hoặc dùng thường xuyên, và nhớ sao lưu định kỳ.', ok ? 'ok' : 'err');
+  }catch(e){ setMsg('Không hỗ trợ: ' + esc(e.message), 'err'); }
+  updateStats();
+};
+
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function doBackup(mode){
+  const withPdfs = $('bkPdf').checked, withKey = $('bkKey').checked;
+  setMsg('<span class="spin"></span>Đang đóng gói dữ liệu…');
+  $('bkShare').disabled = $('bkDownload').disabled = true;
+  try{
+    const {blob, name, pdfCount, noteCount} = await buildBackup(withPdfs, withKey);
+    const info = `${pdfCount} PDF · ${noteCount} từ vựng · ${fmtSize(blob.size)}`;
+    if(mode === 'share'){
+      const file = new File([blob], name, {type:'application/octet-stream'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        try{
+          await navigator.share({files:[file], title:'Nihongo Note – sao lưu'});
+          store.set('nn_last_backup', Date.now());
+          setMsg(`✓ Đã mở bảng chia sẻ (${info}). Chọn <b>Lưu vào Tệp</b> → <b>iCloud Drive</b> nếu chưa lưu.`, 'ok');
+        }catch(e){
+          if(e.name === 'AbortError') setMsg('Đã huỷ.');
+          else throw e;
+        }
+      }else{
+        download(blob, name);
+        store.set('nn_last_backup', Date.now());
+        setMsg(`Thiết bị không hỗ trợ bảng chia sẻ nên đã tải file xuống (${info}). Hãy chép file vào iCloud Drive / thư mục đồng bộ.`, 'ok');
+      }
+    }else{
+      download(blob, name);
+      store.set('nn_last_backup', Date.now());
+      setMsg(`✓ Đã tải file sao lưu (${info}).`, 'ok');
+    }
+  }catch(e){
+    setMsg('Lỗi sao lưu: ' + esc(e.message), 'err');
+  }finally{
+    $('bkShare').disabled = $('bkDownload').disabled = false;
+    updateStats(); updateBackupBadge();
+  }
+}
+$('bkShare').onclick = () => doBackup('share');
+$('bkDownload').onclick = () => doBackup('download');
+
+$('restoreBtn').onclick = () => $('restoreFile').click();
+$('restoreFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if(!file) return;
+  const mode = document.querySelector('input[name="rmode"]:checked').value;
+  setMsg('<span class="spin"></span>Đang đọc file sao lưu…');
+  try{
+    const h = await readBackup(file);
+    const nP = (h.pdfs || []).length;
+    const nW = (h.notebook || []).filter(n => !n.deleted).length;
+    const when = h.createdAt ? fmtDate(h.createdAt) : '?';
+    const msg = mode === 'replace'
+      ? `THAY THẾ toàn bộ dữ liệu hiện tại bằng bản sao lưu ${when}?\n(${nP} PDF, ${nW} từ vựng)\n\nDữ liệu hiện có trên máy này sẽ bị xoá.`
+      : `Gộp bản sao lưu ${when} vào dữ liệu hiện tại?\n(${nP} PDF, ${nW} từ vựng)\n\nBản mới nhất của mỗi trang nét viết / mỗi từ sẽ được giữ.`;
+    if(!confirm(msg)){ setMsg('Đã huỷ.'); return; }
+    if(mode === 'replace'){
+      await flushStrokes(); await flushPos();
+    }
+    setMsg('<span class="spin"></span>Đang khôi phục…');
+    const r = await applyBackup(h, mode);
+    await refreshAfterRestore();
+    setMsg(`✓ Khôi phục xong: thêm ${r.nPdf} file PDF, ${r.nNote} từ vựng mới/cập nhật, ${r.nStrokePages} trang nét viết cập nhật.`, 'ok');
+    updateStats();
+  }catch(err){
+    setMsg('Lỗi khôi phục: ' + esc(err.message), 'err');
+  }
+};
+
+/* =====================================================================
+   V10: CHỤP VÙNG MÀN HÌNH (ghim / copy) + CHAT GEMINI KÈM ẢNH
+   ===================================================================== */
+const blobToDataURL = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(b); });
+const canvasToBlob = (c, type = 'image/png', q) => new Promise(res => c.toBlob(res, type, q));
+function loadImage(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Không đọc được ảnh')); i.src = src; }); }
+const isNarrow = () => window.innerWidth <= 920;
+
+async function imgToPngBlob(img){
+  if(!img.complete || !img.naturalWidth) await new Promise(r => { img.onload = r; img.onerror = r; });
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(img, 0, 0);
+  return canvasToBlob(c, 'image/png');
+}
+
+/* Copy ảnh vào bộ nhớ đệm (nhận Promise<Blob> để Safari vẫn coi là thao tác của người dùng) */
+async function copyPng(pngPromise){
+  try{
+    if(navigator.clipboard && window.ClipboardItem){
+      await navigator.clipboard.write([new ClipboardItem({'image/png': pngPromise})]);
+      toast('✓ Đã copy ảnh vào bộ nhớ đệm');
+      return true;
+    }
+  }catch(e){ console.warn('clipboard', e); }
+  return false;
+}
+
+/* ---------- 1. Chụp vùng ---------- */
+const capLayer = $('capLayer'), capSel = $('capSel'), capCard = $('capCard');
+let capActive = false, capPts = null, capBlob = null, capUrl = '', capHideTimer = 0;
+
+function startCapture(){
+  if(!pdf){ toast('Hãy mở một file PDF trước khi chụp.'); return; }
+  hidePopup(); closeSavedNoteCard(); selFloat.hidden = true; closeCapCard();
+  try{ window.getSelection()?.removeAllRanges(); }catch{}
+  if(isNarrow()) $('panel').classList.add('hidden');
+  clearTimeout(capHideTimer);
+  capActive = true; capPts = null; capSel.hidden = true; capLayer.hidden = false;
+  $('capBtn').classList.add('active-cap');
+}
+function stopCapture(){
+  capActive = false; capPts = null; capSel.hidden = true;
+  $('capBtn').classList.remove('active-cap');
+  clearTimeout(capHideTimer);
+  // ẩn trễ một chút để "click" sau khi nhả bút không rơi xuống PDF phía dưới
+  capHideTimer = setTimeout(() => { if(!capActive) capLayer.hidden = true; }, 80);
+}
+function capRect(){
+  const p = capPts;
+  const left = p.minX, top = p.minY, right = p.maxX, bottom = p.maxY;
+  return {left, top, right, bottom, width: right - left, height: bottom - top};
+}
+function drawCapSel(){
+  const r = capRect();
+  capSel.hidden = false;
+  capSel.style.left = r.left + 'px'; capSel.style.top = r.top + 'px';
+  capSel.style.width = r.width + 'px'; capSel.style.height = r.height + 'px';
+}
+capLayer.addEventListener('pointerdown', e => {
+  if(e.target.closest('.cap-hint')) return;
+  e.preventDefault();
+  try{ capLayer.setPointerCapture(e.pointerId); }catch{}
+  capPts = {id: e.pointerId, minX: e.clientX, maxX: e.clientX, minY: e.clientY, maxY: e.clientY};
+  drawCapSel();
+});
+capLayer.addEventListener('pointermove', e => {
+  if(!capPts || e.pointerId !== capPts.id) return;
+  e.preventDefault();
+  /* "Quét" bằng bút: vùng chụp = khung bao quanh toàn bộ đường bút đi qua */
+  capPts.minX = Math.min(capPts.minX, e.clientX); capPts.maxX = Math.max(capPts.maxX, e.clientX);
+  capPts.minY = Math.min(capPts.minY, e.clientY); capPts.maxY = Math.max(capPts.maxY, e.clientY);
+  drawCapSel();
+});
+capLayer.addEventListener('pointerup', e => {
+  if(!capPts || e.pointerId !== capPts.id) return;
+  const r = capRect();
+  capPts = null;
+  if(r.width < 12 || r.height < 12){ capSel.hidden = true; toast('Vùng chọn quá nhỏ – hãy quét lại.'); return; }
+  stopCapture();
+  finishCapture(r);
+});
+capLayer.addEventListener('pointercancel', () => { capPts = null; capSel.hidden = true; });
+$('capCancel').onclick = stopCapture;
+$('capBtn').onclick = () => { capActive ? stopCapture() : startCapture(); };
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && capActive) stopCapture(); });
+
+/* Ghép các trang PDF + nét viết nằm trong vùng chọn thành 1 ảnh */
+function composeRegion(r){
+  const sr = scroller.getBoundingClientRect();
+  const x0 = Math.max(r.left, sr.left), y0 = Math.max(r.top, sr.top);
+  const x1 = Math.min(r.right, sr.right), y1 = Math.min(r.bottom, sr.bottom);
+  const w = x1 - x0, h = y1 - y0;
+  if(w < 6 || h < 6) return null;
+
+  const hits = [];
+  let k = 1;
+  for(const p of pages){
+    const pr = p.div.getBoundingClientRect();
+    const ix0 = Math.max(x0, pr.left), iy0 = Math.max(y0, pr.top);
+    const ix1 = Math.min(x1, pr.right), iy1 = Math.min(y1, pr.bottom);
+    if(ix1 - ix0 < 1 || iy1 - iy0 < 1) continue;
+    hits.push({p, pr, ix0, iy0, ix1, iy1});
+    if(p.canvas.width) k = Math.max(k, p.canvas.width / pr.width);
+  }
+  if(!hits.length) return null;
+  k = Math.min(k, 3);
+  const maxSide = 4096;
+  if(Math.max(w, h) * k > maxSide) k = maxSide / Math.max(w, h);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(w * k));
+  canvas.height = Math.max(1, Math.round(h * k));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for(const {p, pr, ix0, iy0, ix1, iy1} of hits){
+    for(const cv of [p.canvas, p.drawCanvas]){
+      if(!cv.width || !cv.height) continue;
+      const ratio = cv.width / pr.width;
+      ctx.drawImage(cv,
+        (ix0 - pr.left) * ratio, (iy0 - pr.top) * ratio, (ix1 - ix0) * ratio, (iy1 - iy0) * ratio,
+        (ix0 - x0) * k, (iy0 - y0) * k, (ix1 - ix0) * k, (iy1 - iy0) * k);
+    }
+  }
+  return {canvas, k, cssW: w, cssH: h};
+}
+
+async function finishCapture(r){
+  const out = composeRegion(r);
+  if(!out){ toast('Vùng chọn nằm ngoài trang PDF – hãy quét lên phần có nội dung PDF.'); return; }
+  const blob = await canvasToBlob(out.canvas, 'image/png');
+  if(!blob){ toast('Không tạo được ảnh, thử vùng nhỏ hơn.'); return; }
+  closeCapCard();
+  capBlob = blob; capUrl = URL.createObjectURL(blob);
+  capBlob._css = {w: out.cssW, h: out.cssH};
+  capCard.innerHTML = `
+    <img src="${capUrl}" alt="Ảnh vừa chụp">
+    <div class="cap-actions">
+      <button class="primary" data-cap="pin">📌 Ghim</button>
+      <button data-cap="copy">📋 Copy</button>
+      <button data-cap="ask">💬 Hỏi AI</button>
+      <button data-cap="save">⬇️ Lưu</button>
+      <button data-cap="again">🔄 Chụp lại</button>
+      <button data-cap="close" aria-label="Đóng">✕</button>
+    </div>
+    <div class="cap-info">${out.canvas.width}×${out.canvas.height}px · ${fmtSize(blob.size)}</div>`;
+  capCard.hidden = false;
+}
+function closeCapCard(){
+  capCard.hidden = true; capCard.innerHTML = '';
+  if(capUrl){ URL.revokeObjectURL(capUrl); capUrl = ''; }
+}
+capCard.addEventListener('click', async e => {
+  const act = e.target.closest('[data-cap]')?.dataset.cap;
+  if(!act || !capBlob) return;
+  const blob = capBlob;
+  if(act === 'pin'){ createPin({blob, w: blob._css?.w}); closeCapCard(); }
+  else if(act === 'copy'){
+    const ok = await copyPng(Promise.resolve(blob));
+    if(!ok){ createPin({blob, w: blob._css?.w}); toast('Thiết bị không cho copy trực tiếp – đã ghim ảnh. Nhấn giữ ảnh → Sao chép.', 6000); closeCapCard(); }
+  }
+  else if(act === 'ask'){ await addChatImage(blob); closeCapCard(); openChatTab(); }
+  else if(act === 'save'){ download(blob, 'nihongo-capture-' + Date.now() + '.png'); }
+  else if(act === 'again'){ closeCapCard(); startCapture(); }
+  else if(act === 'close'){ closeCapCard(); }
+});
+
+/* ---------- 2. Ghim ảnh (kéo, phóng to/thu nhỏ, chụm 2 ngón, đổi độ mờ, tắt) ---------- */
+const pinHost = $('pinHost');
+let pinCount = 0, pinZ = 1;
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+function setPinW(el, w){ el.style.width = clampN(w, 120, Math.max(300, window.innerWidth * 3)) + 'px'; }
+
+function createPin({blob, url, w}){
+  let ownUrl = '';
+  if(blob){ ownUrl = URL.createObjectURL(blob); url = ownUrl; }
+  const el = document.createElement('div');
+  el.className = 'pin';
+  el.innerHTML = `
+    <div class="pin-bar">
+      <span class="pin-title">📌</span>
+      <input type="range" class="pin-op" min="25" max="100" value="100" title="Độ mờ" aria-label="Độ mờ">
+      <button data-pin="out" title="Thu nhỏ">−</button>
+      <button data-pin="in" title="Phóng to">＋</button>
+      <button data-pin="copy" title="Copy ảnh">📋</button>
+      <button data-pin="ask" title="Hỏi AI về ảnh này">💬</button>
+      <button data-pin="close" title="Tắt ảnh">✕</button>
+    </div>
+    <img alt="Ảnh đã ghim" draggable="false">
+    <div class="pin-resize" title="Kéo để đổi cỡ"></div>`;
+  const img = el.querySelector('img');
+  img.src = url;
+  const startW = clampN(w || 320, 160, Math.min(window.innerWidth - 16, 640));
+  el.style.width = startW + 'px';
+  const off = (pinCount++ % 6) * 24;
+  el.style.left = clampN(60 + off, 8, Math.max(8, window.innerWidth - startW - 8)) + 'px';
+  el.style.top = (90 + off) + 'px';
+  el.style.zIndex = ++pinZ;
+  pinHost.appendChild(el);
+
+  const ptrs = new Map();
+  let drag = null, pinch = null, resize = null;
+  const front = () => { el.style.zIndex = ++pinZ; };
+  const keepVisible = () => {
+    el.style.left = clampN(el.offsetLeft, 8 - el.offsetWidth + 80, window.innerWidth - 80) + 'px';
+    el.style.top = clampN(el.offsetTop, 0, window.innerHeight - 40) + 'px';
+  };
+
+  el.addEventListener('pointerdown', e => {
+    front();
+    if(e.target.closest('button') || e.target.closest('input')) return;
+    e.preventDefault();
+    try{ el.setPointerCapture(e.pointerId); }catch{}
+    if(e.target.closest('.pin-resize')){ resize = {id: e.pointerId, x: e.clientX, w: el.offsetWidth}; return; }
+    ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if(ptrs.size === 1){
+      drag = {ox: e.clientX - el.offsetLeft, oy: e.clientY - el.offsetTop};
+    }else if(ptrs.size === 2){
+      drag = null;
+      const [a, b] = [...ptrs.values()];
+      pinch = {d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), w: el.offsetWidth};
+    }
+  });
+  el.addEventListener('pointermove', e => {
+    if(resize && e.pointerId === resize.id){ setPinW(el, resize.w + (e.clientX - resize.x)); return; }
+    if(!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+    if(pinch && ptrs.size >= 2){
+      const [a, b] = [...ptrs.values()];
+      setPinW(el, pinch.w * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d);
+    }else if(drag && ptrs.size === 1){
+      el.style.left = (e.clientX - drag.ox) + 'px';
+      el.style.top = (e.clientY - drag.oy) + 'px';
+    }
+  });
+  const up = e => {
+    if(resize && e.pointerId === resize.id) resize = null;
+    ptrs.delete(e.pointerId);
+    if(ptrs.size < 2) pinch = null;
+    if(ptrs.size === 1){
+      const p = [...ptrs.values()][0];
+      drag = {ox: p.x - el.offsetLeft, oy: p.y - el.offsetTop};
+    }else if(ptrs.size === 0){ drag = null; }
+    keepVisible();
+  };
+  el.addEventListener('pointerup', up);
+  el.addEventListener('pointercancel', up);
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    setPinW(el, el.offsetWidth * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+  }, {passive: false});
+
+  el.querySelector('.pin-op').addEventListener('input', e => { img.style.opacity = (e.target.value / 100); });
+  el.querySelector('.pin-bar').addEventListener('click', async e => {
+    const act = e.target.closest('[data-pin]')?.dataset.pin; if(!act) return;
+    if(act === 'in') setPinW(el, el.offsetWidth * 1.2);
+    else if(act === 'out') setPinW(el, el.offsetWidth / 1.2);
+    else if(act === 'close'){ el.remove(); if(ownUrl) URL.revokeObjectURL(ownUrl); }
+    else if(act === 'copy'){
+      const ok = await copyPng(imgToPngBlob(img));
+      if(!ok) toast('Thiết bị không cho copy trực tiếp – hãy nhấn giữ ảnh → Sao chép (hoặc dùng nút ⬇️ Lưu khi chụp).', 6000);
+    }
+    else if(act === 'ask'){
+      try{ const r = await fetch(img.src); await addChatImage(await r.blob()); openChatTab(); }
+      catch(err){ toast('Không gửi được ảnh: ' + err.message); }
+    }
+  });
+  return el;
+}
+
+/* ---------- 3. Chat Gemini (dán ảnh + đặt câu hỏi) ---------- */
+const CHAT_SYS = 'Bạn là trợ lý học tiếng Nhật (luyện thi JLPT/EJU) cho người Việt. Luôn trả lời bằng tiếng Việt, rõ ràng, súc tích. ' +
+  'Khi người dùng gửi ảnh (đề thi, đoạn văn, ngữ pháp, từ vựng), hãy đọc kỹ chữ Nhật trong ảnh, rồi: nêu đáp án đúng (nếu là câu hỏi) kèm lý do ngắn, ' +
+  'dịch nghĩa, ghi cách đọc hiragana và ÂM HÁN VIỆT IN HOA của kanji quan trọng, giải thích ngữ pháp chính. ' +
+  'Nếu ảnh mờ hoặc không chắc chữ nào đó, hãy nói rõ thay vì đoán. Không bịa thông tin.';
+
+let chatMsgs = [];     // {role:'user'|'model', text, images:[{mime,data}], errHtml?}
+let chatAtt = [];      // ảnh đang đính kèm: {mime, data(base64), url(dataURL)}
+let chatBusy = false, chatCtrl = null;
+const chatMsgsEl = $('chatMsgs'), chatInput = $('chatInput'), chatAttEl = $('chatAtt');
+
+function mdLite(s){
+  let h = esc(s || '');
+  h = h.replace(/```(?:[a-zA-Z]*\n)?([\s\S]*?)```/g, (m, c) => `<pre>${c}</pre>`);
+  h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  h = h.replace(/^\s*[*-]\s+/gm, '• ');
+  h = h.replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>');
+  h = h.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+  return h;
+}
+
+function updateChatModelLbl(){ $('chatModelLbl').textContent = '🤖 ' + (settings.modelChat || settings.modelFast || DEFAULTS.modelFast); }
+
+function bubbleHTML(m, i){
+  if(m.role === 'user'){
+    const imgs = (m.images || []).map(im => `<img class="cm-img" src="data:${im.mime};base64,${im.data}" alt="Ảnh đã gửi" title="Bấm để ghim/phóng to">`).join('');
+    return `<div class="cm user">${imgs ? `<div class="cm-imgs">${imgs}</div>` : ''}${m.text ? `<div class="cm-t">${esc(m.text)}</div>` : ''}</div>`;
+  }
+  if(m.errHtml) return `<div class="cm model">${m.errHtml}</div>`;
+  return `<div class="cm model"><div class="cm-t">${m.text ? mdLite(m.text) : '<span class="spin"></span>Đang suy nghĩ…'}</div>` +
+    (m.text && !(chatBusy && i === chatMsgs.length - 1) ? `<div class="cm-act"><button class="small" data-cm="copy" data-i="${i}">📋 Copy</button></div>` : '') + `</div>`;
+}
+function renderChat(){
+  updateChatModelLbl();
+  if(!chatMsgs.length){
+    chatMsgsEl.innerHTML = `<div class="empty" style="margin-top:26px">Dán ảnh (đề thi, đoạn văn, ngữ pháp…) rồi đặt câu hỏi.<br><br>Mẹo: bấm <b>📸 Chụp vùng</b> trên PDF → <b>💬 Hỏi AI</b>.</div>`;
+    return;
+  }
+  chatMsgsEl.innerHTML = chatMsgs.map(bubbleHTML).join('');
+  chatMsgsEl.scrollTop = chatMsgsEl.scrollHeight;
+}
+let bubRaf = 0;
+function scheduleBubble(){
+  if(bubRaf) return;
+  bubRaf = requestAnimationFrame(() => {
+    bubRaf = 0;
+    const m = chatMsgs[chatMsgs.length - 1];
+    const el = chatMsgsEl.querySelector('.cm.model:last-child .cm-t');
+    if(!m || m.role !== 'model' || !el) return;
+    const near = chatMsgsEl.scrollHeight - chatMsgsEl.scrollTop - chatMsgsEl.clientHeight < 90;
+    el.innerHTML = m.text ? mdLite(m.text) : '<span class="spin"></span>Đang suy nghĩ…';
+    if(near) chatMsgsEl.scrollTop = chatMsgsEl.scrollHeight;
+  });
+}
+function renderAtt(){
+  chatAttEl.innerHTML = chatAtt.map((a, i) => `<div class="att"><img src="${a.url}" alt="Ảnh đính kèm"><button data-att="${i}" aria-label="Bỏ ảnh">×</button></div>`).join('');
+  chatAttEl.hidden = !chatAtt.length;
+}
+chatAttEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-att]'); if(!b) return;
+  chatAtt.splice(+b.dataset.att, 1); renderAtt();
+});
+function setBusy(b){
+  chatBusy = b;
+  $('chatSend').hidden = b; $('chatStop').hidden = !b;
+}
+
+/* Thu nhỏ ảnh (tối đa 1800px) rồi đính kèm vào tin nhắn */
+async function addChatImage(blob){
+  if(chatAtt.length >= 8){ toast('Tối đa 8 ảnh cho mỗi tin nhắn.'); return; }
+  const u = URL.createObjectURL(blob);
+  try{
+    const img = await loadImage(u);
+    let w = img.naturalWidth, h = img.naturalHeight;
+    const s = Math.min(1, 1800 / Math.max(w, h));
+    w = Math.max(1, Math.round(w * s)); h = Math.max(1, Math.round(h * s));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const dataUrl = c.toDataURL('image/jpeg', 0.92);
+    chatAtt.push({mime: 'image/jpeg', data: dataUrl.split(',')[1], url: dataUrl});
+    renderAtt();
+  }catch(e){ toast('Không thêm được ảnh: ' + e.message); }
+  finally{ URL.revokeObjectURL(u); }
+}
+
+function openChatTab(focus = true){
+  $('panel').classList.remove('hidden');
+  showTab('C');
+  if(focus) setTimeout(() => { try{ chatInput.focus(); }catch{} }, 60);
+}
+
+/* Dán ảnh: Ctrl+V / Cmd+V ở bất cứ đâu, hoặc nhấn giữ ô nhập → Dán (iPad) */
+document.addEventListener('paste', e => {
+  const items = e.clipboardData?.items; if(!items) return;
+  const files = [];
+  for(const it of items){
+    if(it.kind === 'file' && it.type.startsWith('image/')){ const f = it.getAsFile(); if(f) files.push(f); }
+  }
+  if(!files.length) return;
+  if(e.target && e.target.tagName === 'INPUT') return;
+  e.preventDefault();
+  files.forEach(addChatImage);
+  openChatTab(e.target !== chatInput);
+});
+$('chatPaste').onclick = async () => {
+  try{
+    const items = await navigator.clipboard.read();
+    let n = 0;
+    for(const it of items){
+      const t = it.types.find(x => x.startsWith('image/'));
+      if(t){ await addChatImage(await it.getType(t)); n++; }
+    }
+    if(!n) toast('Bộ nhớ đệm chưa có ảnh. Hãy copy ảnh trước, hoặc nhấn giữ ô nhập câu hỏi → Dán.', 5000);
+  }catch(e){
+    toast('Không đọc được bộ nhớ đệm. Hãy nhấn giữ ô nhập câu hỏi → Dán.', 5000);
+    chatInput.focus();
+  }
+};
+$('chatFile').onclick = () => $('chatFileInput').click();
+$('chatFileInput').onchange = async e => { for(const f of e.target.files) await addChatImage(f); e.target.value = ''; };
+['dragover', 'drop'].forEach(ev => $('bodyC').addEventListener(ev, e => {
+  if(!e.dataTransfer || ![...e.dataTransfer.types].includes('Files')) return;
+  e.preventDefault();
+  if(ev === 'drop') [...e.dataTransfer.files].filter(f => f.type.startsWith('image/')).forEach(addChatImage);
+}));
+$('chatCap').onclick = startCapture;
+document.querySelectorAll('#chatChips [data-chip]').forEach(b => b.onclick = () => {
+  chatInput.value = b.dataset.chip; chatInput.focus();
+});
+$('chatNew').onclick = () => {
+  if(chatMsgs.length && !confirm('Bắt đầu cuộc trò chuyện mới? (Cuộc trò chuyện hiện tại sẽ bị xoá)')) return;
+  if(chatCtrl) chatCtrl.abort();
+  chatMsgs = []; chatAtt = []; renderAtt(); renderChat(); saveChat();
+};
+chatMsgsEl.addEventListener('click', async e => {
+  const im = e.target.closest('.cm-img');
+  if(im){ if(isNarrow()) $('panel').classList.add('hidden'); createPin({url: im.src, w: Math.min(im.naturalWidth || 320, 380)}); return; }
+  const b = e.target.closest('[data-cm]');
+  if(b && b.dataset.cm === 'copy'){
+    const m = chatMsgs[+b.dataset.i];
+    try{ await navigator.clipboard.writeText(m.text); toast('✓ Đã copy câu trả lời'); }catch{ toast('Không copy được.'); }
+  }
+});
+chatInput.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); sendChat(); }
+});
+$('chatSend').onclick = sendChat;
+$('chatStop').onclick = () => { if(chatCtrl) chatCtrl.abort(); };
+
+/* Lịch sử gửi lên Gemini: 16 tin gần nhất, tối đa 6 ảnh mới nhất */
+function buildContents(){
+  let msgs = chatMsgs.filter(m => !m.errHtml && (m.text || (m.images && m.images.length)));
+  msgs = msgs.slice(-16);
+  while(msgs.length && msgs[0].role !== 'user') msgs.shift();
+  let budget = 6;
+  const out = [];
+  for(let i = msgs.length - 1; i >= 0; i--){
+    const m = msgs[i], parts = [];
+    if(m.images && m.images.length){
+      if(budget >= m.images.length){
+        m.images.forEach(im => parts.push({inlineData: {mimeType: im.mime, data: im.data}}));
+        budget -= m.images.length;
+      }else parts.push({text: '[Ảnh cũ đã lược bỏ để tiết kiệm dung lượng]'});
+    }
+    if(m.text) parts.push({text: m.text});
+    if(!parts.length) parts.push({text: '(không có nội dung)'});
+    if(out.length && out[0].role === m.role) out[0].parts = parts.concat(out[0].parts);
+    else out.unshift({role: m.role, parts});
+  }
+  return out;
+}
+
+async function streamGemini({contents, signal, onDelta}){
+  if(!settings.apiKey){ const e = new Error('NO_KEY'); e.code = 'NO_KEY'; throw e; }
+  const model = settings.modelChat || settings.modelFast || DEFAULTS.modelFast;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(settings.apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST', signal,
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      systemInstruction: {parts: [{text: CHAT_SYS}]},
+      contents,
+      generationConfig: {temperature: 0.4, maxOutputTokens: 4096}
+    })
+  });
+  if(!res.ok){
+    let msg = res.status + '';
+    try{ const j = await res.json(); msg += ': ' + (j.error?.message || ''); }catch{}
+    const e = new Error(msg); e.status = res.status; throw e;
+  }
+  const handle = line => {
+    line = line.trim();
+    if(!line.startsWith('data:')) return;
+    const payload = line.slice(5).trim();
+    if(!payload || payload === '[DONE]') return;
+    let j; try{ j = JSON.parse(payload); }catch{ return; }
+    if(j.error){ const e = new Error((j.error.code || '') + ': ' + (j.error.message || 'Lỗi')); e.status = j.error.code; throw e; }
+    if(j.promptFeedback?.blockReason){ const e = new Error('Nội dung bị chặn (' + j.promptFeedback.blockReason + ')'); throw e; }
+    const parts = j.candidates?.[0]?.content?.parts || [];
+    const t = parts.filter(p => !p.thought && typeof p.text === 'string').map(p => p.text).join('');
+    if(t) onDelta(t);
+  };
+  if(!res.body || !res.body.getReader){
+    (await res.text()).split('\n').forEach(handle);
+    return;
+  }
+  const reader = res.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  for(;;){
+    const {done, value} = await reader.read();
+    if(done) break;
+    buf += dec.decode(value, {stream: true});
+    let nl;
+    while((nl = buf.indexOf('\n')) >= 0){ handle(buf.slice(0, nl)); buf = buf.slice(nl + 1); }
+  }
+  if(buf) handle(buf);
+}
+
+async function sendChat(){
+  if(chatBusy) return;
+  const text = chatInput.value.trim();
+  if(!text && !chatAtt.length){ chatInput.focus(); return; }
+  if(!settings.apiKey){ toast('Chưa có Gemini API key – hãy nhập trong ⚙️.'); openSettings(); return; }
+  const um = {role: 'user', text: text || 'Hãy đọc ảnh này, dịch sang tiếng Việt và giải thích.', images: chatAtt.map(a => ({mime: a.mime, data: a.data})), ts: Date.now()};
+  const am = {role: 'model', text: '', ts: Date.now()};
+  chatMsgs.push(um, am);
+  chatInput.value = ''; chatAtt = []; renderAtt();
+  setBusy(true); renderChat();
+  chatCtrl = new AbortController();
+  try{
+    await streamGemini({contents: buildContents(), signal: chatCtrl.signal, onDelta: t => { am.text += t; scheduleBubble(); }});
+    if(!am.text.trim()) am.errHtml = '<div class="err">AI không trả lời (có thể nội dung bị chặn hoặc ảnh quá mờ). Hãy thử lại hoặc đổi câu hỏi.</div>';
+  }catch(e){
+    if(e.name === 'AbortError'){
+      if(!am.text) chatMsgs.splice(chatMsgs.indexOf(am), 1);
+    }else if(am.text){
+      toast('⚠️ Kết nối bị gián đoạn: ' + e.message, 6000);
+    }else{
+      am.errHtml = errHTML(e);
+      if(e.code === 'NO_KEY') openSettings();
+    }
+  }finally{
+    chatCtrl = null; setBusy(false); renderChat(); saveChat();
+  }
+}
+
+/* Lưu lịch sử chat vào IndexedDB (giữ 40 tin gần nhất) */
+async function saveChat(){
+  try{
+    const msgs = chatMsgs.filter(m => !m.errHtml && (m.text || (m.images && m.images.length))).slice(-40);
+    await idb.put('chat', {id: 'main', messages: msgs, updatedAt: Date.now()});
+  }catch{}
+}
+
+/* ---------- V11: vùng tì tay + tài khoản ---------- */
+function applyPalm(on){ document.body.classList.toggle('palm-on', on); $('palmBtn').classList.toggle('on', on); }
+applyPalm(store.get('nn_palm', true));
+$('palmBtn').onclick = () => { const on = !document.body.classList.contains('palm-on'); applyPalm(on); store.set('nn_palm', on); toast(on ? '🖐️ Đã bật vùng tì tay phía dưới – cuộn trang lên để viết ở nửa trên.' : 'Đã tắt vùng tì tay.'); };
+$('userMail').textContent = USER.email;
+if(USER.picture){ $('userImg').src = USER.picture; $('userImg').hidden = false; $('userImg').referrerPolicy = 'no-referrer'; }
+$('userBtn').onclick = () => {
+  if(!confirm('Đăng xuất ' + USER.email + '?\nDữ liệu của tài khoản này vẫn được giữ trên máy, đăng nhập lại là thấy.')) return;
+  try{ localStorage.removeItem('nn_session'); window.google?.accounts?.id?.disableAutoSelect?.(); }catch{}
+  location.reload();
+};
+
+/* ---------- Startup ---------- */
+(async () => {
+  try{ navigator.storage?.persist?.(); }catch{}
+  try{
+    await db();
+    await loadNotebook();
+    await migrateLegacy();
+  }catch(e){
+    toast('⚠️ Bộ nhớ lâu dài không dùng được: ' + e.message + '. Dữ liệu có thể mất khi đóng trình duyệt.', 8000);
+  }
+  renderNotebook();
+  renderLibrary();
+  updateBackupBadge();
+  try{ const cr = await idb.get('chat', 'main'); chatMsgs = (cr && cr.messages) || []; }catch{}
+  renderChat();
+  const last = store.get('nn_last', '');
+  if(last){ try{ await openFromLibrary(last); }catch(e){ console.error(e); } }
+  if(!settings.apiKey) setTimeout(openSettings, 400);
+})();
+};
+</script>
+<div id="login" class="login">
+  <div class="lbox">
+    <div style="font-size:44px">📘</div>
+    <h2>Nihongo Note</h2>
+    <p>Đăng nhập bằng tài khoản <b>Gmail</b> để dùng riêng thư viện PDF, nét viết và sổ tay của bạn.</p>
+    <div id="gBtn" style="display:flex;justify-content:center;min-height:44px"></div>
+    <div id="loginManual" hidden>
+      <div class="lwarn">⚠️ Chưa cấu hình <b>GOOGLE_CLIENT_ID</b> trong file nên chưa đăng nhập Google thật được. Tạm thời có thể nhập Gmail để thử (không xác thực).</div>
+      <input id="manualMail" type="email" placeholder="ten@gmail.com" autocomplete="email">
+      <button id="manualGo" class="primary" style="width:100%;margin-top:8px">Vào bằng Gmail này</button>
+    </div>
+    <div id="loginMsg" class="lmsg"></div>
+  </div>
+</div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+/* ===== Đăng nhập Gmail =====
+   Dán OAuth Client ID (loại "Web application") từ console.cloud.google.com vào dòng dưới,
+   và thêm địa chỉ web của bạn vào "Authorized JavaScript origins". */
+const GOOGLE_CLIENT_ID = '';
+(function(){
+  const SK = 'nn_session', $ = id => document.getElementById(id);
+  const b64 = s => decodeURIComponent(atob(s.replace(/-/g,'+').replace(/_/g,'/')).split('').map(c => '%' + c.charCodeAt(0).toString(16).padStart(2,'0')).join(''));
+  let started = false;
+  function start(u){
+    if(started) return; started = true;
+    try{ localStorage.setItem(SK, JSON.stringify(u)); }catch{}
+    $('login').hidden = true; window.__nnMain(u);
+  }
+  let saved = null; try{ saved = JSON.parse(localStorage.getItem(SK)); }catch{}
+  if(saved && saved.sub){ start(saved); return; }
+  if(!GOOGLE_CLIENT_ID){
+    $('loginManual').hidden = false;
+    const go = () => {
+      const mail = $('manualMail').value.trim().toLowerCase();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ $('loginMsg').textContent = 'Email không hợp lệ.'; return; }
+      start({sub:'m_' + mail.replace(/[^a-z0-9]/g,'_'), email:mail, name:mail, picture:''});
+    };
+    $('manualGo').onclick = go; $('manualMail').onkeydown = e => { if(e.key === 'Enter') go(); };
+    return;
+  }
+  let tries = 0;
+  (function initG(){
+    if(!(window.google && google.accounts && google.accounts.id)){
+      if(++tries > 40){ $('loginMsg').textContent = 'Không tải được dịch vụ đăng nhập Google. Kiểm tra mạng rồi tải lại trang.'; return; }
+      return setTimeout(initG, 300);
+    }
+    google.accounts.id.initialize({client_id: GOOGLE_CLIENT_ID, callback: r => {
+      try{ const p = JSON.parse(b64(r.credential.split('.')[1]));
+        start({sub:'g_' + p.sub, email:p.email, name:p.name || p.email, picture:p.picture || ''});
+      }catch{ $('loginMsg').textContent = 'Đăng nhập thất bại, hãy thử lại.'; }
+    }});
+    google.accounts.id.renderButton($('gBtn'), {theme:'filled_blue', size:'large', text:'signin_with', shape:'pill', locale:'vi', width:280});
+  })();
+})();
+</script>
+<script>if('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
